@@ -68,11 +68,19 @@ export const reportGoogleAdsConversion = (userData?: EnhancedConversionUserData)
   }
 
   // 2. 전환 이벤트(Conversion Ping) 전송
+  // (A) 명시적 전환 라벨(send_to) 기반 conversion 이벤트 발송
   gtagFn('event', 'conversion', {
     send_to: GOOGLE_ADS_CONVERSION_SEND_TO,
     value: 1.0,
     currency: 'KRW',
     event_callback: () => {},
+  });
+
+  // (B) Google 태그(GT-5NRXB69M) 자동 이벤트/리드 양식 측정 규칙 호환을 위한 표준 generate_lead & form_submit 이벤트 동시 발송
+  gtagFn('event', 'generate_lead', {
+    send_to: GOOGLE_ADS_ID,
+    value: 1.0,
+    currency: 'KRW',
   });
 };
 

@@ -9,11 +9,13 @@ const KAKAO_CHAT_URL = process.env.NEXT_PUBLIC_KAKAO_CHAT_URL || 'https://pf.kak
 
 export default function FloatingMenu() {
   const [isMobileInputFocused, setIsMobileInputFocused] = useState(false);
+  const [isMobileScrolling, setIsMobileScrolling] = useState(false);
 
-  // 모바일(max-width: 768px)에서 input / textarea / select 포커스 시 우측 플로팅 버튼을 일시 숨겨 모바일 키보드 가림 방지
+  // 모바일(max-width: 768px)에서 input / textarea / select 포커스 시 우측 플로팅 버튼을 일시 숨기고, 스크롤 중에는 시각적 방해를 최소화
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(max-width: 768px)');
+    let scrollTimer: ReturnType<typeof setTimeout> | null = null;
 
     const isFormField = (el: EventTarget | null) => {
       if (!(el instanceof HTMLElement)) return false;
@@ -35,11 +37,23 @@ export default function FloatingMenu() {
       }, 100);
     };
 
+    const handleScroll = () => {
+      if (!mq.matches) return;
+      setIsMobileScrolling(true);
+      if (scrollTimer) clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        setIsMobileScrolling(false);
+      }, 350);
+    };
+
     document.addEventListener('focusin', handleFocusIn);
     document.addEventListener('focusout', handleFocusOut);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       document.removeEventListener('focusin', handleFocusIn);
       document.removeEventListener('focusout', handleFocusOut);
+      window.removeEventListener('scroll', handleScroll);
+      if (scrollTimer) clearTimeout(scrollTimer);
     };
   }, []);
 
@@ -127,10 +141,14 @@ export default function FloatingMenu() {
         </button>
       </div>
 
-      {/* Floating Actions - Mobile (Right side, positioned above the sticky bar, 44x44px, hides on input focus) */}
+      {/* Floating Actions - Mobile (Right side, 40x40px, right: 10px, bottom: 84px, hides on input focus, dims while scrolling) */}
       <div
-        className={`md:hidden fixed right-3.5 bottom-[84px] z-40 flex flex-col items-center gap-2 transition-opacity duration-200 mobile-right-floating ${
-          isMobileInputFocused ? 'opacity-0 pointer-events-none invisible' : 'opacity-100 visible'
+        className={`md:hidden fixed right-[10px] bottom-[84px] z-30 flex flex-col items-center gap-2 transition-all duration-200 mobile-right-floating ${
+          isMobileInputFocused
+            ? 'opacity-0 pointer-events-none invisible'
+            : isMobileScrolling
+            ? 'opacity-40 scale-95'
+            : 'opacity-95 visible'
         }`}
       >
         <a
@@ -138,18 +156,18 @@ export default function FloatingMenu() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={handleKakaoClick}
-          className="flex items-center justify-center w-[44px] h-[44px] rounded-full shadow-lg active:scale-95 transition-transform border border-yellow-400/60"
+          className="flex items-center justify-center w-[40px] h-[40px] rounded-full shadow-md active:scale-95 transition-transform border border-yellow-400/60"
           style={{ backgroundColor: '#FEE500', color: '#000' }}
           aria-label="카카오톡 1:1 상담하기"
         >
-          <span className="text-xl leading-none">💬</span>
+          <span className="text-lg leading-none">💬</span>
         </a>
         <button 
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="w-[44px] h-[44px] bg-white/95 backdrop-blur-sm border border-[var(--border)] rounded-full shadow-md flex items-center justify-center text-[var(--primary)] active:bg-gray-100"
+          className="w-[40px] h-[40px] bg-white/95 backdrop-blur-sm border border-[var(--border)] rounded-full shadow-md flex items-center justify-center text-[var(--primary)] active:bg-gray-100"
           aria-label="맨 위로 가기"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4">
             <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
           </svg>
         </button>

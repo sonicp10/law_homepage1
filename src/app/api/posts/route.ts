@@ -11,6 +11,8 @@ export async function GET(request: Request) {
   const publishedParam = searchParams.get('published'); // '' | 'true' | 'false'
   const subType = searchParams.get('subType'); // '' | 'REHAB' | 'BANKRUPTCY'
   const search = searchParams.get('search') || '';
+  const sort = searchParams.get('sort') || 'latest'; // 'latest' | 'popular'
+  const chip = searchParams.get('chip') || ''; // '' | '신청자격' | '변제금·탕감' | '금지명령·압류' | '서류·보정' | '면책·기각'
   const page = parseInt(searchParams.get('page') || '1');
   const limit = parseInt(searchParams.get('limit') || '6');
   const skip = (page - 1) * limit;
@@ -68,10 +70,50 @@ export async function GET(request: Request) {
       return false;
     };
 
-    const subFiltered =
+    const subFilteredRaw =
       category === 'SUCCESS_STORY' && (subType === 'REHAB' || subType === 'BANKRUPTCY')
         ? allMatched.filter((p) => (subType === 'BANKRUPTCY' ? isBankruptcyCase(p) : !isBankruptcyCase(p)))
         : allMatched;
+
+    // 대표/필독 칼럼 판별 헬퍼 (태그나 제목에 '필독', '대표', '핵심', '고정' 포함 시 isPinned: true)
+    const checkIsPinned = (item: { title: string; tags: string | null }) => {
+      const text = `${item.title} ${item.tags || ''}`;
+      return text.includes('필독') || text.includes('대표') || text.includes('고정');
+    };
+
+    // 상황별 카테고리 필터 칩(Chip) 매칭 헬퍼
+    const chipKeywordsMap: Record<string, string[]> = {
+      '신청자격': ['신청자격', '자격', '조건', '요건', '대상'],
+      '변제금·탕감': ['변제금', '탕감', '변제', '생계비', '소득', '원금'],
+      '금지명령·압류': ['금지명령', '중지명령', '압류', '독촉', '추심', '강제집행', '급여압류', '통장압류'],
+      '서류·보정': ['서류', '보정', '보정권고', '재산목록', '소명', '관재인', '절차', '5단계'],
+      '면책·기각': ['면책', '기각', '폐지', '불허가', '인용', '인가'],
+    };
+
+    const chipFiltered = chip && chip !== '전체' && chipKeywordsMap[chip]
+      ? subFilteredRaw.filter((p) => {
+          const haystack = `${p.title} ${p.excerpt || ''} ${p.tags || ''}`.toLowerCase();
+          return chipKeywordsMap[chip].some((kw) => haystack.includes(kw.toLowerCase()));
+        })
+      : subFilteredRaw;
+
+    // 정렬:
+    // - 관리자가 아닌 일반 사용자 칼럼 목록 조회 시: isPinned(필독) 항목을 1순위로 상단 고정하고,
+    //   sort === 'popular' 이면 조회수(viewCount desc -> createdAt desc), 기본('latest')이면 최신순(createdAt desc) 정렬
+    const subFiltered = chipFiltered
+      .map((p) => ({ ...p, isPinned: checkIsPinned(p) }))
+      .sort((a, b) => {
+        if (!isAdmin) {
+          if (a.isPinned && !b.isPinned) return -1;
+          if (!a.isPinned && b.isPinned) return 1;
+        }
+        if (sort === 'popular') {
+          if ((b.viewCount || 0) !== (a.viewCount || 0)) {
+            return (b.viewCount || 0) - (a.viewCount || 0);
+          }
+        }
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
 
     const totalCount = subFiltered.length;
     let totalDetailViews = subFiltered.reduce((acc, p) => acc + (p.viewCount || 0), 0);

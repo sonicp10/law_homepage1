@@ -443,7 +443,9 @@ strong, b {
 .mobile-quick-nav-bar,
 .mobile-only-hero-cards,
 .mobile-only-hero-ctas,
-.mobile-case-bridge-cta {
+.mobile-case-bridge-cta,
+.mobile-case-cta-label,
+.mobile-compact-column-card {
   display: none;
 }
 
@@ -519,7 +521,160 @@ strong, b {
   }
 
   .mobile-right-floating {
+    right: 10px !important;
     bottom: 84px !important;
+  }
+
+  /* 모바일 최하단 푸터 여백 확보 (대표자 등 푸터 정보가 하단 고정 바에 가리지 않도록 110px 적용) */
+  .mobile-site-footer {
+    padding-bottom: 110px !important;
+  }
+
+  /* 성공사례 카드 하단 2버튼 라벨 전환 */
+  .desktop-case-cta-label {
+    display: none !important;
+  }
+
+  .mobile-case-cta-label {
+    display: inline !important;
+  }
+
+  /* 모바일 칼럼 컴팩트 리스트 UI (좌측 84x84 정사각형 썸네일 + 우측 2줄 제목 + 태그 2개 + 작성일/조회수) */
+  .desktop-column-card {
+    display: none !important;
+  }
+
+  .mobile-column-list-grid {
+    gap: 10px !important;
+  }
+
+  .mobile-compact-column-card {
+    display: flex !important;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 13px;
+    background: #FFFFFF;
+    border: 1px solid #E8E4D8;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .mobile-compact-column-card:active {
+    transform: scale(0.99);
+    border-color: #A67C52;
+  }
+
+  .mobile-compact-thumb {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #F4F1EA;
+    flex-shrink: 0;
+    border: 1px solid rgba(232, 228, 216, 0.8);
+  }
+
+  .mobile-compact-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .mobile-compact-thumb-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    background: linear-gradient(135deg, rgba(166, 124, 82, 0.14), rgba(166, 124, 82, 0.05));
+  }
+
+  .mobile-compact-pin-badge {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    padding: 1.5px 6px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.92);
+    color: #E5C158;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1.3;
+  }
+
+  .mobile-compact-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 80px;
+  }
+
+  .mobile-compact-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .mobile-compact-inline-pin {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: #0F172A;
+    color: #E5C158;
+    font-size: 10px;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .mobile-compact-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #2C3E50;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: keep-all;
+  }
+
+  .mobile-compact-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 5px;
+  }
+
+  .mobile-compact-tag {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(166, 124, 82, 0.1);
+    color: #A67C52;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .mobile-compact-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(44, 62, 80, 0.48);
+  }
+
+  .mobile-compact-meta-dot {
+    color: rgba(44, 62, 80, 0.25);
   }
 
   /* 3. 메인 히어로 섹션 모바일 3줄 핵심 안심 카드 & 주력 CTA 계층화 */

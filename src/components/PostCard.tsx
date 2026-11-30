@@ -55,27 +55,19 @@ export default function PostCard({ title, excerpt, thumbnail, date, category, hr
       {/* Action CTA Footer */}
       <div className="px-5 md:px-7 pb-5 md:pb-7 pt-2 mobile-postcard-footer">
         {isSuccessStory ? (
-          <div className="space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              <Link
-                href={href}
-                className="py-3 px-3 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] active:scale-[0.98] text-white text-xs sm:text-[13px] font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all whitespace-nowrap"
-              >
-                <span>🔍 소명과정 보기</span>
-              </Link>
-              <Link
-                href="/qna/diagnosis"
-                className="py-3 px-3 rounded-xl bg-gradient-to-r from-[#A67C52] to-[#8B6840] hover:from-[#B5895D] hover:to-[#9A754B] active:scale-[0.98] text-white text-xs sm:text-[13px] font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all whitespace-nowrap"
-              >
-                <span>📞 이 사례처럼 상담</span>
-              </Link>
-            </div>
-            {/* 모바일(max-width: 768px) 전용 전환 브릿지 버튼 */}
+          <div className="grid grid-cols-2 gap-2">
+            <Link
+              href={href}
+              className="py-3 px-2.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] active:scale-[0.98] text-white text-xs sm:text-[13px] font-extrabold flex items-center justify-center gap-1 shadow-sm transition-all whitespace-nowrap"
+            >
+              <span>🔍 소명과정 보기</span>
+            </Link>
             <Link
               href="/qna/diagnosis"
-              className="mobile-case-bridge-cta"
+              className="py-3 px-2.5 rounded-xl bg-gradient-to-r from-[#A67C52] to-[#8B6840] hover:from-[#B5895D] hover:to-[#9A754B] active:scale-[0.98] text-white text-xs sm:text-[13px] font-extrabold flex items-center justify-center gap-1 shadow-sm transition-all whitespace-nowrap"
             >
-              <span>이 사례와 비슷한 상황인가요? 내 조건 1분 자가진단 받기 →</span>
+              <span className="desktop-case-cta-label">📞 이 사례처럼 상담</span>
+              <span className="mobile-case-cta-label">📊 내 조건 1분 자가진단</span>
             </Link>
           </div>
         ) : (

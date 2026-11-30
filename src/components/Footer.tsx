@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[var(--border)] overflow-hidden">
+    <footer className="border-t border-[var(--border)] overflow-hidden mobile-site-footer">
       {/* Upper Section: White Background, Black Text */}
       <div className="bg-white pt-16 pb-12">
         <div className="max-w-7xl mx-auto px-6">

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import Pagination from '@/components/Pagination';
 import { reportGoogleAdsPhoneClick } from '@/components/analytics/GoogleAdsTag';
 
 interface Post {
@@ -14,6 +15,7 @@ interface Post {
   author: string | null;
   readTime: number | null;
   viewCount: number;
+  isPinned?: boolean;
   createdAt: string;
 }
 
@@ -31,8 +33,19 @@ const categoryLabel: Record<string, string> = {
   COLUMN: '법률칼럼',
 };
 
-function InlineDiagnosisBanner({ category, className = '' }: { category: string; className?: string }) {
+const FILTER_CHIPS = ['전체', '신청자격', '변제금·탕감', '금지명령·압류', '서류·보정', '면책·기각'] as const;
+
+function InlineDiagnosisBanner({
+  category,
+  variant = 'diagnosis',
+  className = '',
+}: {
+  category: string;
+  variant?: 'diagnosis' | 'consultation';
+  className?: string;
+}) {
   const isBankruptcy = category === 'BANKRUPTCY';
+  const isConsultation = variant === 'consultation';
 
   return (
     <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0F172A] border border-[#C5A059]/40 p-5 sm:p-7 md:p-8 shadow-xl text-white ${className}`}>
@@ -43,15 +56,21 @@ function InlineDiagnosisBanner({ category, className = '' }: { category: string;
       <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-5">
         <div className="text-center lg:text-left space-y-1.5">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C5A059]/20 border border-[#C5A059]/40 text-[#E5C158] text-xs font-extrabold">
-            <span>⚖️</span>
+            <span>{isConsultation ? '🔒' : '⚖️'}</span>
             <span>
-              {isBankruptcy
-                ? '100% 비밀보장 · 개인파산 면책 자격 무료 시뮬레이션'
-                : '100% 비밀보장 · 맞춤형 채무 탕감 시뮬레이션'}
+              {isConsultation
+                ? '100% 비밀보장 · 법무사 김형근 1:1 무료 맞춤 상담'
+                : isBankruptcy
+                ? '100% 비밀보장 · 개인파산 면책 자격 1분 진단'
+                : '100% 비밀보장 · 예상 탕감액 1분 진단 시뮬레이션'}
             </span>
           </div>
           <h3 className="text-lg sm:text-xl md:text-2xl font-black tracking-tight break-keep leading-snug">
-            {isBankruptcy ? (
+            {isConsultation ? (
+              <>
+                복잡한 서류·보정권고 걱정 없이 <span className="text-[#E5C158] underline decoration-[#C5A059]/50 underline-offset-4">수임료 초기 부담 없이 시작</span>할 수 있을까?
+              </>
+            ) : isBankruptcy ? (
               <>
                 내 상황에서도 <span className="text-[#E5C158] underline decoration-[#C5A059]/50 underline-offset-4">원리금 100% 전액 면책</span>이 가능할까?
               </>
@@ -62,9 +81,11 @@ function InlineDiagnosisBanner({ category, className = '' }: { category: string;
             )}
           </h3>
           <p className="text-xs sm:text-sm text-white/75 font-medium break-keep">
-            {isBankruptcy
-              ? '복잡한 서류 없이 30초 만에 나의 개인파산 신청 자격과 면책 가능성을 무료로 진단해 보세요.'
-              : '복잡한 서류 없이 30초 만에 나의 예상 원금 탕감률과 월 변제금을 무료로 진단해 보세요.'}
+            {isConsultation
+              ? '가족·직장 모르게 독촉과 압류를 즉시 중단하는 맞춤 해결책을 비공개 무료 상담으로 안내해 드립니다.'
+              : isBankruptcy
+              ? '복잡한 서류 없이 1분 만에 나의 개인파산 신청 자격과 면책 가능성을 무료로 진단해 보세요.'
+              : '복잡한 서류 없이 1분 만에 나의 예상 원금 탕감률과 월 변제금을 무료로 진단해 보세요.'}
           </p>
         </div>
 
@@ -73,17 +94,17 @@ function InlineDiagnosisBanner({ category, className = '' }: { category: string;
             href="/qna/diagnosis"
             className="px-5 py-3.5 rounded-xl bg-gradient-to-r from-[#C5A059] to-[#A67C52] hover:from-[#D4AF6A] hover:to-[#B5895D] text-[#0F172A] font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#C5A059]/20 active:scale-[0.98] transition-all whitespace-nowrap"
           >
-            <span>📊 30초 간편 자격진단 시작하기</span>
+            <span>{isConsultation ? '📊 내 조건 1분 무료 진단하기' : '📊 예상 탕감액 1분 진단 시작하기'}</span>
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" className="w-4 h-4">
               <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
             </svg>
           </Link>
           <a
             href="tel:02-6405-6363"
-            onClick={() => reportGoogleAdsPhoneClick('column_inline_banner')}
+            onClick={() => reportGoogleAdsPhoneClick(isConsultation ? 'column_banner_6th' : 'column_banner_2nd')}
             className="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all whitespace-nowrap"
           >
-            <span>📞 무료 전화상담 연결</span>
+            <span>📞 비밀보장 무료 전화상담</span>
           </a>
         </div>
       </div>
@@ -96,6 +117,8 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [searchInput, setSearchInput] = useState('');
+  const [selectedChip, setSelectedChip] = useState<string>('전체');
+  const [sortBy, setSortBy] = useState<'latest' | 'popular'>('latest');
   const [page, setPage] = useState(1);
 
   const fetchPosts = useCallback(async () => {
@@ -105,7 +128,9 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
         category: defaultCategory,
         page: String(page),
         limit: '6',
+        sort: sortBy,
         ...(search && { search }),
+        ...(selectedChip && selectedChip !== '전체' && { chip: selectedChip }),
       });
       const res = await fetch(`/api/posts?${params}`);
       const json = await res.json();
@@ -115,7 +140,7 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
     } finally {
       setLoading(false);
     }
-  }, [defaultCategory, page, search]);
+  }, [defaultCategory, page, search, selectedChip, sortBy]);
 
   useEffect(() => {
     fetchPosts();
@@ -125,6 +150,17 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
     e.preventDefault();
     setPage(1);
     setSearch(searchInput);
+  };
+
+  const handleChipSelect = (chip: string) => {
+    setSelectedChip(chip);
+    setPage(1);
+  };
+
+  const handleSortChange = (nextSort: 'latest' | 'popular') => {
+    if (sortBy === nextSort) return;
+    setSortBy(nextSort);
+    setPage(1);
   };
 
   const formatDate = (dateStr: string) => {
@@ -137,17 +173,27 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
     ? '개인회생 성공을 위한 필수 지식과 실무 노하우를 전해드립니다.'
     : '개인파산 절차와 면책을 위한 전문 법률 정보를 제공합니다.';
 
+  const posts = data?.posts || [];
+  const count = posts.length;
+  // 후킹 배너 노출 빈도 제어:
+  // 각 페이지의 2번째 글 아래(idx === 1, 1회: 예상 탕감액 1분 진단 배너)와 6번째 글 아래(idx === 5, 1회: 비밀보장 무료 상담 배너) 최대 2회만 노출
+  // (현재 페이지의 글이 2개 미만일 때는 마지막 글 아래 1회만 노출)
+  const mobileFirstBannerIdx = count > 0 ? (count < 2 ? count - 1 : 1) : -1;
+  const mobileSecondBannerIdx = count >= 6 ? 5 : -1;
+  const desktopFirstBannerIdx = count > 0 ? (count < 3 ? count - 1 : 2) : -1;
+  const desktopSecondBannerIdx = count >= 6 ? 5 : -1;
+
   return (
-    <div className="max-w-7xl mx-auto">
+    <div id="post-list-top" className="max-w-7xl mx-auto">
       {/* 헤더 */}
-      <div className="text-center mb-12">
-        <h2 className="text-3xl md:text-4xl font-bold text-[var(--primary)] mb-4">{pageTitle}</h2>
-        <div className="w-12 h-1 bg-[#A67C52] mx-auto mb-6" />
-        <p className="text-lg text-[var(--primary)]/60 font-medium">{pageSubtitle}</p>
+      <div className="text-center mb-8 md:mb-12">
+        <h2 className="text-2xl md:text-4xl font-bold text-[var(--primary)] mb-3 md:mb-4">{pageTitle}</h2>
+        <div className="w-12 h-1 bg-[#A67C52] mx-auto mb-4 md:mb-6" />
+        <p className="text-sm md:text-lg text-[var(--primary)]/60 font-medium break-keep">{pageSubtitle}</p>
       </div>
 
       {/* 검색 바 */}
-      <form onSubmit={handleSearch} className="mb-10 flex gap-3 max-w-xl mx-auto mobile-search-form relative z-20">
+      <form onSubmit={handleSearch} className="mb-4 flex gap-2.5 sm:gap-3 max-w-xl mx-auto mobile-search-form relative z-20">
         <input
           type="text"
           value={searchInput}
@@ -165,6 +211,29 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
           검색
         </button>
       </form>
+
+      {/* 상황별 카테고리 필터 칩(Chip) — 1줄 가로 스크롤(스크롤바 숨김) */}
+      <div className="max-w-2xl mx-auto mb-8">
+        <div className="flex items-center justify-start md:justify-center gap-2 overflow-x-auto scrollbar-hide py-1 px-1">
+          {FILTER_CHIPS.map((chip) => {
+            const active = selectedChip === chip;
+            return (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => handleChipSelect(chip)}
+                className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold whitespace-nowrap shrink-0 transition-all border ${
+                  active
+                    ? 'bg-[#0F172A] text-[#E5C158] border-[#C5A059] shadow-sm'
+                    : 'bg-white text-[var(--primary)]/65 border-[var(--border)] hover:border-[#A67C52] hover:text-[#A67C52]'
+                }`}
+              >
+                {chip === '전체' ? '전체 칼럼' : `#${chip}`}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* 로딩 */}
       {loading && (
@@ -185,40 +254,79 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
       {/* 글 목록 */}
       {!loading && data && (
         <>
-          {data.posts.length === 0 ? (
-            <div className="text-center py-24">
+          {posts.length === 0 ? (
+            <div className="text-center py-20">
               <div className="w-16 h-16 bg-[#A67C52]/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8 text-[#A67C52]/50">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                 </svg>
               </div>
-              <p className="text-[var(--primary)]/40 font-semibold text-lg">
-                {search ? `'${search}' 검색 결과가 없습니다.` : '아직 등록된 글이 없습니다.'}
+              <p className="text-[var(--primary)]/40 font-semibold text-base sm:text-lg">
+                {search || selectedChip !== '전체'
+                  ? '선택하신 검색어·카테고리 조건에 해당하는 칼럼이 없습니다.'
+                  : '아직 등록된 글이 없습니다.'}
               </p>
-              {search && (
-                <button onClick={() => { setSearch(''); setSearchInput(''); setPage(1); }} className="mt-4 text-[#A67C52] underline text-sm font-bold">
+              {(search || selectedChip !== '전체') && (
+                <button
+                  onClick={() => {
+                    setSearch('');
+                    setSearchInput('');
+                    setSelectedChip('전체');
+                    setPage(1);
+                  }}
+                  className="mt-4 text-[#A67C52] underline text-sm font-bold"
+                >
                   전체 목록 보기
                 </button>
               )}
             </div>
           ) : (
             <>
-              <div className="flex justify-between items-center mb-6">
-                <p className="text-sm text-[var(--primary)]/50 font-medium">
-                  총 <span className="text-[#A67C52] font-bold">{data.totalCount}</span>개의 글
-                  {search && <span> — "{search}" 검색 결과</span>}
+              {/* 상단 카운트 & [최신순] / [인기순(조회수순)] 정렬 토글 */}
+              <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
+                <p className="text-xs sm:text-sm text-[var(--primary)]/60 font-medium">
+                  총 <span className="text-[#A67C52] font-extrabold">{data.totalCount}</span>개의 글
+                  {selectedChip !== '전체' && <span className="ml-1 font-bold text-[var(--primary)]">· #{selectedChip}</span>}
+                  {search && <span> — &ldquo;{search}&rdquo; 검색 결과</span>}
                 </p>
+
+                <div className="inline-flex items-center rounded-xl bg-white border border-[var(--border)] p-1 shadow-xs">
+                  <button
+                    type="button"
+                    onClick={() => handleSortChange('latest')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all ${
+                      sortBy === 'latest'
+                        ? 'bg-[#0F172A] text-white shadow-xs'
+                        : 'text-[var(--primary)]/55 hover:text-[var(--primary)]'
+                    }`}
+                  >
+                    최신순
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSortChange('popular')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all ${
+                      sortBy === 'popular'
+                        ? 'bg-[#0F172A] text-white shadow-xs'
+                        : 'text-[var(--primary)]/55 hover:text-[var(--primary)]'
+                    }`}
+                  >
+                    인기순(조회수순)
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {data.posts.map((post, idx) => {
-                  const mobileInsertIdx = Math.min(1, data.posts.length - 1); // 모바일/태블릿: 2번째 카드 바로 뒤
-                  const desktopInsertIdx = Math.min(2, data.posts.length - 1); // 데스크톱(3열): 3번째 카드(첫 줄) 바로 뒤
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mobile-column-list-grid">
+                {posts.map((post, idx) => {
                   const postHref = `${defaultCategory === 'REHAB' ? '/rehab' : '/bankruptcy'}/posts/${post.id}`;
+                  const tagList = post.tags ? post.tags.split(',').map((t) => t.trim()).filter(Boolean) : [];
+                  // 1페이지 최상단 또는 isPinned 플래그가 있는 핵심 칼럼에 '필독' 배지 부여
+                  const isMustRead = Boolean(post.isPinned) || (page === 1 && idx === 0 && !search && selectedChip === '전체');
 
                   return (
                     <React.Fragment key={post.id}>
-                      <div className="group bg-white rounded-2xl overflow-hidden shadow-sm border border-[var(--border)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                      {/* (A) 데스크톱/태블릿 카드 (min-width: 769px 기존 레이아웃 100% 고정) */}
+                      <div className="desktop-column-card group bg-white rounded-2xl overflow-hidden shadow-sm border border-[var(--border)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
                         <Link href={postHref} className="block flex-1">
                           {/* 썸네일 */}
                           <div className="relative h-52 overflow-hidden bg-gray-100">
@@ -235,7 +343,12 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
                                 </svg>
                               </div>
                             )}
-                            <div className="absolute top-4 left-4">
+                            <div className="absolute top-4 left-4 flex items-center gap-1.5">
+                              {isMustRead && (
+                                <span className="px-2.5 py-1 bg-[#0F172A] text-[#E5C158] text-xs font-extrabold rounded-full border border-[#C5A059]/50 shadow-sm">
+                                  📌 필독
+                                </span>
+                              )}
                               <span className="px-3 py-1 bg-white/90 backdrop-blur-sm text-[#A67C52] text-xs font-bold rounded-full border border-[#A67C52]/20">
                                 {categoryLabel[post.category] || post.category}
                               </span>
@@ -254,11 +367,11 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
                             )}
 
                             {/* 태그 */}
-                            {post.tags && (
+                            {tagList.length > 0 && (
                               <div className="flex flex-wrap gap-2 mb-4">
-                                {post.tags.split(',').slice(0, 3).map((tag) => (
+                                {tagList.slice(0, 3).map((tag) => (
                                   <span key={tag} className="px-2.5 py-1 bg-[#A67C52]/8 text-[#A67C52] text-xs font-semibold rounded-lg">
-                                    #{tag.trim()}
+                                    #{tag}
                                   </span>
                                 ))}
                               </div>
@@ -299,54 +412,81 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
                             href="/qna/diagnosis"
                             className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#A67C52] to-[#8B6840] hover:from-[#B5895D] hover:to-[#9A754B] active:scale-[0.98] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all whitespace-nowrap"
                           >
-                            <span>📊 30초 자격진단</span>
+                            <span>📊 1분 자격진단</span>
                           </Link>
                         </div>
                       </div>
 
-                      {idx === mobileInsertIdx && (
-                        <InlineDiagnosisBanner category={defaultCategory} className="lg:hidden md:col-span-2" />
+                      {/* (B) 모바일(max-width: 768px) 전용 컴팩트 리스트 카드 (84x84 정사각형 썸네일 + 우측 2줄 제목 + 핵심 태그 2개 + 작성일/조회수) */}
+                      <Link
+                        href={postHref}
+                        className="mobile-compact-column-card"
+                      >
+                        <div className="mobile-compact-thumb">
+                          {post.thumbnail ? (
+                            <img src={post.thumbnail} alt={post.title} />
+                          ) : (
+                            <div className="mobile-compact-thumb-fallback">⚖️</div>
+                          )}
+                          {isMustRead && (
+                            <span className="mobile-compact-pin-badge">필독</span>
+                          )}
+                        </div>
+
+                        <div className="mobile-compact-body">
+                          <div className="mobile-compact-title-row">
+                            {isMustRead && (
+                              <span className="mobile-compact-inline-pin">필독</span>
+                            )}
+                            <h3 className="mobile-compact-title">{post.title}</h3>
+                          </div>
+
+                          {tagList.length > 0 && (
+                            <div className="mobile-compact-tags">
+                              {tagList.slice(0, 2).map((tag) => (
+                                <span key={tag} className="mobile-compact-tag">
+                                  #{tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="mobile-compact-meta">
+                            <span>{formatDate(post.createdAt)}</span>
+                            <span className="mobile-compact-meta-dot">·</span>
+                            <span>조회 {post.viewCount.toLocaleString()}</span>
+                            <span className="mobile-compact-meta-dot">·</span>
+                            <span className="text-[#A67C52] font-bold">전문 보기 ›</span>
+                          </div>
+                        </div>
+                      </Link>
+
+                      {/* 모바일/태블릿: 2번째 글 아래 1회(예상 탕감액 1분 진단 배너) + 6번째 글 아래 1회(비밀보장 무료 상담 배너) */}
+                      {idx === mobileFirstBannerIdx && (
+                        <InlineDiagnosisBanner category={defaultCategory} variant="diagnosis" className="lg:hidden md:col-span-2" />
                       )}
-                      {idx === desktopInsertIdx && (
-                        <InlineDiagnosisBanner category={defaultCategory} className="hidden lg:block lg:col-span-3" />
+                      {idx === mobileSecondBannerIdx && (
+                        <InlineDiagnosisBanner category={defaultCategory} variant="consultation" className="lg:hidden md:col-span-2" />
+                      )}
+
+                      {/* 데스크톱(3열): 3번째 글(첫 줄) 아래 1회 + 6번째 글(둘째 줄) 아래 1회 */}
+                      {idx === desktopFirstBannerIdx && (
+                        <InlineDiagnosisBanner category={defaultCategory} variant="diagnosis" className="hidden lg:block lg:col-span-3" />
+                      )}
+                      {idx === desktopSecondBannerIdx && (
+                        <InlineDiagnosisBanner category={defaultCategory} variant="consultation" className="hidden lg:block lg:col-span-3" />
                       )}
                     </React.Fragment>
                   );
                 })}
               </div>
 
-              {/* 페이지네이션 */}
-              {data.totalPages > 1 && (
-                <div className="mt-14 flex justify-center gap-2">
-                  <button
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="w-10 h-10 rounded-xl border border-[var(--border)] flex items-center justify-center text-[var(--primary)]/50 bg-white hover:border-[#A67C52] hover:text-[#A67C52] transition-all disabled:opacity-30"
-                  >
-                    ‹
-                  </button>
-                  {[...Array(data.totalPages)].map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setPage(i + 1)}
-                      className={`w-10 h-10 rounded-xl border flex items-center justify-center font-bold text-sm transition-all ${
-                        page === i + 1
-                          ? 'border-[#A67C52] bg-[#A67C52] text-white'
-                          : 'border-[var(--border)] text-[var(--primary)]/40 bg-white hover:border-[#A67C52] hover:text-[#A67C52]'
-                      }`}
-                    >
-                      {i + 1}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
-                    disabled={page === data.totalPages}
-                    className="w-10 h-10 rounded-xl border border-[var(--border)] flex items-center justify-center text-[var(--primary)]/50 bg-white hover:border-[#A67C52] hover:text-[#A67C52] transition-all disabled:opacity-30"
-                  >
-                    ›
-                  </button>
-                </div>
-              )}
+              {/* 공통 페이지네이션 (< 1 2 3 4 5 > + 상단 부드러운 스크롤 이동) */}
+              <Pagination
+                currentPage={page}
+                totalPages={data.totalPages}
+                onPageChange={(nextPage) => setPage(nextPage)}
+              />
             </>
           )}
         </>

@@ -66,7 +66,7 @@ export default function HomePage() {
             <div className="mobile-only-hero-cards">
               <div className="mobile-hero-trust-card">
                 <span className="mobile-hero-check-icon">✔</span>
-                <span><strong className="text-[#A67C52]">수임료 초기 부담 없이</strong> 무료 신청.</span>
+                <span><strong className="text-[#A67C52]">수임료 초기 부담 없이</strong> 신청 가능.</span>
               </div>
               <div className="mobile-hero-trust-card">
                 <span className="mobile-hero-check-icon">✔</span>

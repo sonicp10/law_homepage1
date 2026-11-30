@@ -521,8 +521,12 @@ strong, b {
     color: #111111 !important;
     margin: 0 !important;
     padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
     font-size: 9pt !important;
-    line-height: 1.35 !important;
+    line-height: 1.45 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -535,14 +539,21 @@ strong, b {
   #admin-consultation-print-root.admin-print-sheet-only {
     display: block !important;
     width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
     background: #FFFFFF !important;
     color: #111111 !important;
   }
 
   .print-a4-container {
     width: 100%;
-    max-width: 182mm;
+    max-width: 100%;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
     margin: 0 auto;
+    box-sizing: border-box;
     font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
     color: #111111;
   }
@@ -554,6 +565,8 @@ strong, b {
     border-bottom: 2px solid #111111;
     padding-bottom: 7px;
     margin-bottom: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .print-doc-label {
@@ -593,35 +606,51 @@ strong, b {
     line-height: 1.35;
   }
 
+  /* 섹션 간 간격 10px~11px 호흡 확보 및 다중 페이지 자연스러운 흐름 지원 */
   .print-section {
-    margin-bottom: 9px;
-    page-break-inside: avoid;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    break-inside: auto;
+    page-break-inside: auto;
   }
 
   .print-section-title {
     font-size: 9.5pt;
     font-weight: 800;
     color: #111111;
-    margin: 0 0 4px 0;
+    margin: 0 0 5px 0;
     padding-left: 6px;
     border-left: 3px solid #111111;
-    line-height: 1.2;
+    line-height: 1.25;
+    break-after: avoid;
+    page-break-after: avoid;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
+  /* 1. 모든 표의 열 너비(세로 구분선) 18% / 32% / 18% / 32% 100% 통일 */
   .print-table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    box-sizing: border-box !important;
+  }
+
+  .print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .print-table th,
   .print-table td {
     border: 1px solid #999999;
-    padding: 4px 7px;
-    font-size: 8.5pt;
+    padding: 5.5px 8px;
+    font-size: 9pt;
+    line-height: 1.45;
     vertical-align: middle;
-    word-break: break-word;
-    line-height: 1.3;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    box-sizing: border-box;
   }
 
   .print-table th {
@@ -638,74 +667,117 @@ strong, b {
   }
 
   .print-sub-th {
+    width: 100% !important;
     background: #E8E8E8 !important;
-    font-size: 8.5pt !important;
+    font-size: 9pt !important;
     font-weight: 800 !important;
-    padding: 3.5px 7px !important;
+    padding: 4.5px 8px !important;
     color: #111111 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* 2. 체크박스·단어 줄바꿈 깨짐 방지 ([ ] 항목명이 절대 찢어지지 않고 통째로 줄바꿈) */
+  .print-chk-item {
+    display: inline-block;
+    white-space: nowrap;
+    margin-right: 6px;
   }
 
   .print-content-box {
+    width: 100% !important;
+    box-sizing: border-box !important;
     border: 1px solid #999999;
   }
 
   .print-content-label {
     background: #F3F3F3 !important;
     border-bottom: 1px solid #999999;
-    padding: 3.5px 7px;
-    font-size: 8.5pt;
+    padding: 4.5px 8px;
+    font-size: 9pt;
     font-weight: 800;
     color: #111111;
+    break-after: avoid;
+    page-break-after: avoid;
   }
 
   .print-content-body {
-    padding: 5px 8px;
-    font-size: 8.5pt;
+    padding: 6px 8px;
+    font-size: 9pt;
     color: #111111;
     white-space: pre-wrap;
+    word-break: break-word;
     min-height: 24px;
-    max-height: 75px;
-    overflow: hidden;
-    line-height: 1.35;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    line-height: 1.5;
   }
 
-  .print-content-body-tall {
-    min-height: 55px;
-    max-height: 120px;
+  /* 4. 시스템 저장 내부 메모 장문 대응 (페이지 경계에서 잘리지 않고 자연스럽게 2페이지로 이어짐) */
+  .print-memo-flow-box {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .print-memo-flow-body {
+    padding: 7px 9px;
+    font-size: 9pt;
+    color: #111111;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.55;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
   }
 
   .print-diagnosis-check-bar {
+    width: 100% !important;
+    box-sizing: border-box !important;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding: 5px 8px;
+    padding: 5.5px 8px;
     background: #F8F8F8 !important;
     border-top: 1px solid #CCCCCC;
-    font-size: 8.5pt;
+    font-size: 9pt;
     font-weight: 700;
     color: #111111;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
+  /* 3. 수기 메모란 6줄 및 24px 높이 확보 + 페이지 경계에서 반으로 잘리지 않도록 보호 */
   .print-handwriting-box {
+    width: 100% !important;
+    box-sizing: border-box !important;
     border: 1.5px solid #111111;
-    padding: 6px 9px 8px;
+    padding: 7px 10px 10px;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   .print-handwriting-header {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    font-size: 8.5pt;
+    gap: 4px;
+    font-size: 9pt;
     font-weight: 800;
     color: #111111;
-    padding-bottom: 4px;
+    padding-bottom: 5px;
     border-bottom: 1px solid #888888;
   }
 
   .print-handwriting-sub {
-    font-size: 8pt;
+    font-size: 8.5pt;
     font-weight: 600;
     color: #333333;
   }
@@ -716,19 +788,25 @@ strong, b {
   }
 
   .print-line {
-    height: 19px;
+    height: 24px;
     border-bottom: 1px dashed #BBBBBB;
   }
 
+  /* 5. 문서 하단 푸터: position: fixed 없이 일반 문서 흐름 맨 끝에 자연스럽게 배치 */
   .print-footer {
-    margin-top: 8px;
+    position: static !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin-top: 10px;
     padding-top: 6px;
     border-top: 1.5px solid #111111;
     display: flex;
     justify-content: space-between;
-    font-size: 8pt;
+    font-size: 8.5pt;
     font-weight: 700;
     color: #333333;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 

@@ -11,10 +11,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   try {
-    const { status } = await request.json();
+    const body = await request.json();
+    const { status, adminMemo } = body;
     const updated = await prisma.lead.update({
       where: { id },
-      data: { status },
+      data: {
+        ...(status !== undefined && { status }),
+        ...(adminMemo !== undefined && { adminMemo }),
+      },
     });
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {

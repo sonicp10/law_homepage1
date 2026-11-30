@@ -56,6 +56,7 @@ export async function GET(request: Request) {
           title: true,
           content: true,
           replyContent: true,
+          adminMemo: true,
           status: true,
           isSecret: true,
           createdAt: true,

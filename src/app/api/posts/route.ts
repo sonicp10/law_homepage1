@@ -56,6 +56,7 @@ export async function GET(request: Request) {
         readTime: true,
         viewCount: true,
         published: true,
+        isPinned: true,
         createdAt: true,
       },
     });
@@ -75,8 +76,9 @@ export async function GET(request: Request) {
         ? allMatched.filter((p) => (subType === 'BANKRUPTCY' ? isBankruptcyCase(p) : !isBankruptcyCase(p)))
         : allMatched;
 
-    // 대표/필독 칼럼 판별 헬퍼 (태그나 제목에 '필독', '대표', '핵심', '고정' 포함 시 isPinned: true)
-    const checkIsPinned = (item: { title: string; tags: string | null }) => {
+    // 대표/필독 칼럼 판별 헬퍼 (DB isPinned 컬럼이 true이거나 태그·제목에 '필독', '대표', '고정' 포함 시 isPinned: true)
+    const checkIsPinned = (item: { title: string; tags: string | null; isPinned?: boolean }) => {
+      if (item.isPinned) return true;
       const text = `${item.title} ${item.tags || ''}`;
       return text.includes('필독') || text.includes('대표') || text.includes('고정');
     };

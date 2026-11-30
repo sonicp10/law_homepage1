@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { 
   Search, ExternalLink, Plus, Trash2, Edit3, 
-  Eye, EyeOff, RefreshCw, BookOpen, Trophy, Scale, DollarSign 
+  Eye, EyeOff, RefreshCw, BookOpen, Trophy, Scale, DollarSign, Pin
 } from 'lucide-react';
 
 const catOptions = [
@@ -23,6 +23,7 @@ interface Post {
   viewCount: number;
   listExposureCount?: number;
   published: boolean;
+  isPinned?: boolean;
   createdAt: string;
   tags: string | null;
 }
@@ -123,6 +124,20 @@ export default function AdminColumnsPage() {
       fetchPosts(true);
     } catch {
       alert('상태 변경에 실패했습니다.');
+    }
+  };
+
+  const togglePinned = async (id: string, currentPinned: boolean) => {
+    try {
+      const res = await fetch(`/api/posts/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isPinned: !currentPinned }),
+      });
+      if (!res.ok) throw new Error();
+      fetchPosts(true);
+    } catch {
+      alert('필독(상단 고정) 상태 변경에 실패했습니다.');
     }
   };
 
@@ -327,7 +342,7 @@ export default function AdminColumnsPage() {
             <table className="w-full min-w-[850px]">
               <thead>
                 <tr className="border-b border-[var(--border)] bg-gray-50/80">
-                  {['제목 / 요약', '작성자', '조회수', '공개 여부', '작성일', '관리'].map((h) => (
+                  {['제목 / 요약', '작성자', '조회수', '필독(상단고정)', '공개 여부', '작성일', '관리'].map((h) => (
                     <th key={h} className="text-left px-5 py-3.5 text-xs font-bold text-gray-500 uppercase whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
@@ -399,6 +414,21 @@ export default function AdminColumnsPage() {
                           </span>
                         )}
                       </div>
+                    </td>
+
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <button
+                        onClick={() => togglePinned(item.id, Boolean(item.isPinned))}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all border ${
+                          item.isPinned
+                            ? 'bg-[#0F172A] text-[#E5C158] border-[#C5A059] shadow-xs'
+                            : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200'
+                        }`}
+                        title="클릭하여 필독(1페이지 최상단 고정) 상태를 전환합니다."
+                      >
+                        <Pin className="w-3 h-3" />
+                        <span>{item.isPinned ? '📌 필독 고정중' : '일반'}</span>
+                      </button>
                     </td>
 
                     <td className="px-5 py-4 whitespace-nowrap">

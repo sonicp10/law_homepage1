@@ -28,6 +28,7 @@ model Lead {
   debtAmount    String?
   preferredType String?
   content       String?
+  adminMemo     String?
   status        LeadStatus @default(PENDING)
   source        String?
   extraInfo     Json?
@@ -57,6 +58,7 @@ model Consultation {
   visitDate DateTime?
   visitTime String?
   content   String?
+  adminMemo String?
   status    String    @default("PENDING")
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -75,6 +77,7 @@ model BoardQna {
   createdAt    DateTime @default(now())
   isSecret     Boolean  @default(true)
   replyContent String?
+  adminMemo    String?
   updatedAt    DateTime @updatedAt
 }
 
@@ -85,6 +88,7 @@ model Post {
   excerpt   String?
   thumbnail String?
   published Boolean      @default(true)
+  isPinned  Boolean      @default(false)
   createdAt DateTime     @default(now())
   author    String?      @default("법무사 김형근")
   readTime  Int?         @default(5)

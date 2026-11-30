@@ -4,8 +4,10 @@ import React, { useState, useEffect } from 'react';
 import { 
   X, User, Phone, MapPin, Calendar, HelpCircle, 
   Briefcase, Wallet, Scale, ShieldAlert, FileText,
-  Search, Download, RefreshCw, Trash2
+  Search, Download, RefreshCw, Trash2, Printer, Copy, Check, Save, CheckCircle2
 } from 'lucide-react';
+import { formatSourceLabel } from '@/lib/adminUtils';
+import ConsultationPrintSheet, { ConsultationPrintData, triggerConsultationPrint } from '@/components/admin/ConsultationPrintSheet';
 
 const statusLabel: Record<string, string> = {
   PENDING: '대기중', 
@@ -30,7 +32,8 @@ interface Lead {
   location: string | null; 
   debtAmount: string | null;
   preferredType: string | null; 
-  content: string | null; 
+  content: string | null;
+  adminMemo?: string | null;
   status: string;
   source: string | null; 
   createdAt: string;
@@ -48,6 +51,62 @@ export default function AdminLeadsPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+  const [memoInput, setMemoInput] = useState('');
+  const [savingMemo, setSavingMemo] = useState(false);
+  const [copiedToast, setCopiedToast] = useState(false);
+  const [printData, setPrintData] = useState<ConsultationPrintData | null>(null);
+
+  useEffect(() => {
+    if (selectedLead) {
+      setMemoInput(selectedLead.adminMemo || '');
+    }
+  }, [selectedLead?.id]);
+
+  const handleCopyPhone = async (phone: string) => {
+    try {
+      await navigator.clipboard.writeText(phone);
+      setCopiedToast(true);
+      setTimeout(() => setCopiedToast(false), 2000);
+    } catch {
+      alert('연락처 복사에 실패했습니다.');
+    }
+  };
+
+  const handleSaveMemo = async () => {
+    if (!selectedLead) return;
+    setSavingMemo(true);
+    try {
+      const res = await fetch(`/api/admin/leads/${selectedLead.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adminMemo: memoInput }),
+      });
+      if (!res.ok) throw new Error();
+      setSelectedLead((prev) => (prev ? { ...prev, adminMemo: memoInput } : prev));
+      fetchData(true);
+      alert('관리자 내부 메모가 저장되었습니다.');
+    } catch {
+      alert('메모 저장에 실패했습니다.');
+    } finally {
+      setSavingMemo(false);
+    }
+  };
+
+  const buildPrintPayload = (item: Lead, overrideMemo?: string): ConsultationPrintData => ({
+    kind: 'LEAD',
+    id: item.id,
+    name: item.name,
+    phone: item.phone,
+    location: item.location,
+    debtAmount: item.debtAmount,
+    preferredType: item.preferredType,
+    content: item.content,
+    adminMemo: overrideMemo !== undefined ? overrideMemo : item.adminMemo,
+    status: item.status,
+    source: item.source,
+    extraInfo: item.extraInfo || null,
+    createdAt: item.createdAt,
+  });
 
   const fetchData = async (silent = false, overrideSearch?: string) => {
     if (!silent) {
@@ -136,10 +195,11 @@ export default function AdminLeadsPage() {
       alert('내보낼 데이터가 없습니다.');
       return;
     }
-    const headers = ['이름,연락처,지역,채무액,희망제도,상태,유입경로,신청일시,상담내용'];
+    const headers = ['이름,연락처,지역,채무액,희망제도,상태,유입경로,신청일시,상담내용,관리자메모'];
     const rows = items.map(it => {
       const contentStr = `"${(it.content || '').replace(/"/g, '""')}"`;
-      return `"${it.name}","${it.phone}","${it.location || ''}","${it.debtAmount || ''}","${it.preferredType || ''}","${statusLabel[it.status] || it.status}","${it.source || ''}","${formatDate(it.createdAt)}",${contentStr}`;
+      const memoStr = `"${(it.adminMemo || '').replace(/"/g, '""')}"`;
+      return `"${it.name}","${it.phone}","${it.location || ''}","${it.debtAmount || ''}","${it.preferredType || ''}","${statusLabel[it.status] || it.status}","${formatSourceLabel(it.source)}","${formatDate(it.createdAt)}",${contentStr},${memoStr}`;
     });
     const csvContent = '\uFEFF' + [headers, ...rows].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -285,8 +345,8 @@ export default function AdminLeadsPage() {
                       {item.content || (item.extraInfo ? '1분 자가진단 작성완료' : '-')}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
-                        {item.source || '일반 접수'}
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/80">
+                        {formatSourceLabel(item.source)}
                       </span>
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
@@ -307,13 +367,22 @@ export default function AdminLeadsPage() {
                       </select>
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap text-center" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        onClick={() => deleteLead(item.id, item.name)}
-                        className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                        title="상담 신청 삭제"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          onClick={() => triggerConsultationPrint(setPrintData, buildPrintPayload(item))}
+                          className="p-1.5 text-gray-500 hover:text-[#A67C52] hover:bg-amber-50 rounded-lg transition-colors"
+                          title="상담표 인쇄"
+                        >
+                          <Printer className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => deleteLead(item.id, item.name)}
+                          className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                          title="상담 신청 삭제"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -379,12 +448,23 @@ export default function AdminLeadsPage() {
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <span className="text-gray-400 block text-xs">연락처</span>
-                    <strong className="text-[#0F172A] text-base">{selectedLead.phone}</strong>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <strong className="text-[#0F172A] text-base">{selectedLead.phone}</strong>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyPhone(selectedLead.phone)}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 hover:bg-amber-50 text-gray-600 hover:text-[#A67C52] text-[11px] font-bold transition-colors border border-gray-200"
+                        title="연락처 복사"
+                      >
+                        {copiedToast ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedToast ? '복사됨' : '복사'}</span>
+                      </button>
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-400 block text-xs">유입 경로</span>
                     <span className="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0F172A]/5 text-[#0F172A] border border-[#0F172A]/10">
-                      {selectedLead.source || '일반 접수'}
+                      {formatSourceLabel(selectedLead.source)}
                     </span>
                   </div>
                   {selectedLead.location && (
@@ -504,10 +584,35 @@ export default function AdminLeadsPage() {
                 </p>
               </div>
 
+              {/* 관리자 내부 메모 */}
+              <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-sm font-bold text-[#0F172A] flex items-center gap-1.5">
+                    <span>📝</span> 관리자 내부 메모 (인쇄 시 자동 반영)
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={handleSaveMemo}
+                    disabled={savingMemo}
+                    className="inline-flex items-center gap-1 px-3 py-1 bg-[#A67C52] hover:bg-[#8B6840] text-white rounded-lg text-xs font-bold transition-colors disabled:opacity-50"
+                  >
+                    <Save className="w-3 h-3" />
+                    <span>{savingMemo ? '저장 중...' : '메모 저장'}</span>
+                  </button>
+                </div>
+                <textarea
+                  rows={3}
+                  value={memoInput}
+                  onChange={(e) => setMemoInput(e.target.value)}
+                  placeholder="통화 결과, 채무 특이사항, 수임 가능성 등 내부 기록을 남겨주세요."
+                  className="w-full p-3 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-[#A67C52] focus:bg-white transition-all leading-relaxed"
+                />
+              </div>
+
             </div>
 
             {/* 모달 푸터 */}
-            <div className="bg-gray-100 px-6 py-4 flex items-center justify-between border-t border-gray-200">
+            <div className="bg-gray-100 px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-t border-gray-200">
               <div className="flex items-center gap-3">
                 <span className="text-xs font-bold text-gray-700">처리 상태 변경:</span>
                 <select
@@ -521,9 +626,16 @@ export default function AdminLeadsPage() {
                 </select>
               </div>
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => triggerConsultationPrint(setPrintData, buildPrintPayload(selectedLead, memoInput))}
+                  className="px-3.5 py-2 bg-white text-[#0F172A] hover:bg-amber-50 hover:text-[#A67C52] rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 border border-gray-300 shadow-xs"
+                >
+                  <Printer className="w-3.5 h-3.5" /> 상담표 인쇄
+                </button>
                 <button 
                   onClick={() => deleteLead(selectedLead.id, selectedLead.name)}
-                  className="px-4 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 border border-rose-200"
+                  className="px-3.5 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 border border-rose-200"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> 삭제
                 </button>
@@ -539,6 +651,17 @@ export default function AdminLeadsPage() {
           </div>
         </div>
       )}
+
+      {/* 연락처 복사 토스트 알림 */}
+      {copiedToast && (
+        <div className="fixed bottom-6 right-6 z-[300] px-4 py-2.5 bg-[#0F172A] text-white text-xs font-bold rounded-xl shadow-xl border border-[#C5A059]/40 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
+          <CheckCircle2 className="w-4 h-4 text-[#E5C158]" />
+          <span>연락처가 복사되었습니다.</span>
+        </div>
+      )}
+
+      {/* A4 상담 접수표 인쇄 전용 컴포넌트 */}
+      <ConsultationPrintSheet data={printData} />
     </div>
   );
 }

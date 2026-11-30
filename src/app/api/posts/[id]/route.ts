@@ -138,7 +138,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   try {
     const body = await request.json();
-    const { title, content, excerpt, category, thumbnail, tags, author, readTime, published } = body;
+    const { title, content, excerpt, category, thumbnail, tags, author, readTime, published, isPinned } = body;
 
     const normalizedContent = content !== undefined
       ? content.replace(/<p(\s[^>]*)?>\s*<\/p>/gi, '<p$1><br /></p>')
@@ -159,6 +159,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         ...(author !== undefined && { author }),
         ...(readTime !== undefined && { readTime }),
         ...(published !== undefined && { published }),
+        ...(isPinned !== undefined && { isPinned }),
       },
     });
 

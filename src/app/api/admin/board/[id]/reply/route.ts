@@ -11,19 +11,27 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   try {
-    const { replyContent } = await request.json();
+    const body = await request.json();
+    const { replyContent, adminMemo } = body;
+
+    const dataToUpdate: Record<string, any> = {};
+    if (replyContent !== undefined) {
+      dataToUpdate.replyContent = replyContent;
+      dataToUpdate.status = 'ANSWERED';
+    }
+    if (adminMemo !== undefined) {
+      dataToUpdate.adminMemo = adminMemo;
+    }
 
     const updated = await prisma.boardQna.update({
       where: { id },
-      data: {
-        replyContent,
-        status: 'ANSWERED',
-      },
+      data: dataToUpdate,
       select: {
         id: true,
         author: true,
         title: true,
         replyContent: true,
+        adminMemo: true,
         status: true,
         updatedAt: true,
       },

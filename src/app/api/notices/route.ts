@@ -5,19 +5,39 @@ import { cookies } from 'next/headers';
 
 export type NoticeDisplayStatus = 'ACTIVE' | 'SCHEDULED' | 'EXPIRED' | 'HIDDEN';
 
+// KST(UTC+9) 기준 YYYY-MM-DD 날짜 문자열 추출 헬퍼 (DB에 저장된 Date를 KST 달력 날짜로 정확히 변환)
+function toKstDateStr(d: Date | string): string {
+  const dateObj = typeof d === 'string' ? new Date(d) : d;
+  // +09:00 오프셋을 더한 뒤 ISO 날짜(YYYY-MM-DD)를 추출하되, 오후 14:59:59Z(=익일 23:59:59 KST)와 오전 05:59:59Z 등 과거 타임존 오차까지 보정
+  const kstMs = dateObj.getTime() + 9 * 60 * 60 * 1000;
+  return new Date(kstMs).toISOString().split('T')[0];
+}
+
 export function computeNoticeStatus(notice: {
   isPublished: boolean;
   startDate: Date | null;
   endDate: Date | null;
 }): NoticeDisplayStatus {
   if (!notice.isPublished) return 'HIDDEN';
-  const now = new Date();
-  if (notice.startDate && new Date(notice.startDate) > now) {
-    return 'SCHEDULED';
+
+  // 현재 한국 시간(KST)의 YYYY-MM-DD 날짜 문자열
+  const todayKst = toKstDateStr(new Date());
+
+  if (notice.startDate) {
+    const startKst = toKstDateStr(notice.startDate);
+    if (startKst > todayKst) {
+      return 'SCHEDULED';
+    }
   }
-  if (notice.endDate && new Date(notice.endDate) < now) {
-    return 'EXPIRED';
+
+  if (notice.endDate) {
+    // endDate는 해당 날짜의 23:59:59(KST)까지 하루 종일 유효하도록 YYYY-MM-DD 단위로 비교
+    const endKst = toKstDateStr(notice.endDate);
+    if (endKst < todayKst) {
+      return 'EXPIRED';
+    }
   }
+
   return 'ACTIVE';
 }
 

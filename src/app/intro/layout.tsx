@@ -13,6 +13,7 @@ const displayTabs = [
   { label: '인사말', href: '/intro/greeting' },
   { label: '업무분야', href: '/intro/business' },
   { label: '오시는 길', href: '/intro/map' },
+  { label: '공지사항', href: '/notices' },
 ];
 
 export default function IntroLayout({ children }: { children: React.ReactNode }) {

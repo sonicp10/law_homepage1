@@ -45,6 +45,15 @@ export default function Footer() {
             
             {/* Left Content (상세 사업자 정보) */}
             <div className="flex flex-col items-start text-left text-[#2C3E50]/80 font-bold text-[13px] md:text-[14px] leading-[1.8]">
+              <div className="flex flex-wrap items-center gap-3 mb-3 text-xs md:text-sm font-extrabold text-[#2C3E50]">
+                <Link href="/intro/greeting" className="hover:text-[#A67C52] transition-colors">사무소 소개</Link>
+                <span className="text-gray-300">|</span>
+                <Link href="/notices" className="text-[#A67C52] hover:underline transition-colors">📢 공지사항·소식</Link>
+                <span className="text-gray-300">|</span>
+                <Link href="/intro/map" className="hover:text-[#A67C52] transition-colors">오시는 길</Link>
+                <span className="text-gray-300">|</span>
+                <Link href="/qna/diagnosis" className="hover:text-[#A67C52] transition-colors">1분 자가진단</Link>
+              </div>
               <p>
                 대표자: 법무사 김형근<br />
                 상담전화: 02-6405-6363<br />

@@ -11,6 +11,7 @@ const navItems = [
   { label: 'About 개인파산', href: '/admin/columns?cat=BANKRUPTCY', icon: '💸', requiredPermission: 'canManagePosts' },
   { label: '성공사례 관리', href: '/admin/columns?cat=SUCCESS_STORY', icon: '🏆', requiredPermission: 'canManagePosts' },
   { label: '의뢰인 후기 관리', href: '/admin/reviews', icon: '⭐', requiredPermission: 'canManagePosts' },
+  { label: '공지·팝업 관리', href: '/admin/notices', icon: '📢', requiredPermission: 'canManagePosts' },
   { label: '전화/방문 상담', href: '/admin/consultations', icon: '📞', requiredPermission: 'canManageConsultations' },
   { label: '게시판 상담', href: '/admin/board', icon: '💬', requiredPermission: 'canManageConsultations' },
   { label: '상담 신청 (리드)', href: '/admin/leads', icon: '📌', requiredPermission: 'canManageConsultations' },
@@ -294,7 +295,9 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             const currentCat = searchParams.get('cat') || 'REHAB';
             const isActive = itemQuery
               ? (pathname === itemPath || pathname.startsWith('/admin/columns/')) && itemQuery === `cat=${currentCat}`
-              : pathname === itemPath;
+              : itemPath === '/admin'
+              ? pathname === '/admin'
+              : pathname === itemPath || pathname.startsWith(`${itemPath}/`);
             return (
               <Link
                 key={item.href}

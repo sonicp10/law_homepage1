@@ -119,6 +119,26 @@ model Analytics {
   createdAt DateTime @default(now())
 }
 
+model Notice {
+  id              String    @id @default(cuid())
+  category        String    @default("공지")
+  title           String
+  content         String
+  thumbnailUrl    String?
+  popupImageUrl   String?
+  linkUrl         String?
+  isPinned        Boolean   @default(false)
+  isPublished     Boolean   @default(true)
+  showInBoard     Boolean   @default(true)
+  showAsTopBanner Boolean   @default(false)
+  showAsPopup     Boolean   @default(false)
+  startDate       DateTime?
+  endDate         DateTime?
+  viewCount       Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
 enum Role {
   USER
   ADMIN

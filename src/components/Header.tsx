@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { reportGoogleAdsPhoneClick } from '@/components/analytics/GoogleAdsTag';
+import TopNoticeBar from '@/components/TopNoticeBar';
 
 export default function Header() {
   const [isHovered, setIsHovered] = useState(false);
@@ -23,6 +24,7 @@ export default function Header() {
         { name: '인사말', href: '/intro/greeting' },
         { name: '업무분야', href: '/intro/business' },
         { name: '오시는 길', href: '/intro/map' },
+        { name: '공지사항', href: '/notices' },
       ],
     },
     {
@@ -66,6 +68,9 @@ export default function Header() {
 
   return (
     <>
+      {/* Top 1-Line Emergency/Notice Banner Bar (showAsTopBanner: true 일 때만 노출, 정적 영역이므로 아래 Sticky 헤더/모바일 퀵메뉴 오프셋 무영향) */}
+      <TopNoticeBar />
+
       {/* Top Banner Bar - Static (Scrolls away) */}
       <div className="bg-[#D4CEC1] border-b border-[#C4BCB1] relative z-40">
         <div className="max-w-7xl mx-auto px-4 md:px-6 h-10 md:h-12 flex items-center justify-between md:justify-start relative">

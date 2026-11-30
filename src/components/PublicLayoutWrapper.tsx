@@ -5,6 +5,7 @@ import Header from './Header';
 import Footer from './Footer';
 import FloatingMenu from './FloatingMenu';
 import FloatingConsultForm from './FloatingConsultForm';
+import MainNoticePopup from './MainNoticePopup';
 
 export default function PublicLayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -23,6 +24,7 @@ export default function PublicLayoutWrapper({ children }: { children: React.Reac
       <Footer />
       <FloatingMenu />
       <FloatingConsultForm />
+      <MainNoticePopup />
     </div>
   );
 }

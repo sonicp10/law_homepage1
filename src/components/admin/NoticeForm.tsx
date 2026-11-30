@@ -367,7 +367,7 @@ export default function NoticeForm({
             본문 내용 (공지 상세 페이지 및 텍스트형 팝업에 표시됩니다)
           </label>
           <RichEditor
-            content={form.content}
+            value={form.content}
             onChange={(html) => setForm((prev) => ({ ...prev, content: html }))}
             placeholder="공지사항, 휴무 일정, 법원 소식 또는 팝업 안내 문구를 작성하세요."
           />

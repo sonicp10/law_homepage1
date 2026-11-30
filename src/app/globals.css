@@ -513,7 +513,7 @@ strong, b {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 15mm;
+    margin: 12mm 14mm;
   }
 
   html, body {
@@ -521,8 +521,8 @@ strong, b {
     color: #111111 !important;
     margin: 0 !important;
     padding: 0 !important;
-    font-size: 10pt !important;
-    line-height: 1.45 !important;
+    font-size: 9pt !important;
+    line-height: 1.35 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -541,7 +541,7 @@ strong, b {
 
   .print-a4-container {
     width: 100%;
-    max-width: 180mm;
+    max-width: 182mm;
     margin: 0 auto;
     font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
     color: #111111;
@@ -551,21 +551,21 @@ strong, b {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    border-bottom: 2.5px solid #111111;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
+    border-bottom: 2px solid #111111;
+    padding-bottom: 7px;
+    margin-bottom: 10px;
   }
 
   .print-doc-label {
-    font-size: 8pt;
+    font-size: 7.5pt;
     font-weight: 700;
     letter-spacing: 0.12em;
     color: #555555;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
 
   .print-doc-title {
-    font-size: 20pt;
+    font-size: 18pt;
     font-weight: 900;
     color: #111111;
     margin: 0;
@@ -579,33 +579,33 @@ strong, b {
   .print-type-badge {
     display: inline-block;
     border: 1.5px solid #111111;
-    padding: 3px 10px;
-    font-size: 9.5pt;
+    padding: 2px 9px;
+    font-size: 9pt;
     font-weight: 800;
     color: #111111;
     border-radius: 4px;
-    margin-bottom: 5px;
+    margin-bottom: 3px;
   }
 
   .print-meta-table {
-    font-size: 8.5pt;
+    font-size: 8pt;
     color: #222222;
-    line-height: 1.4;
+    line-height: 1.35;
   }
 
   .print-section {
-    margin-bottom: 13px;
+    margin-bottom: 9px;
     page-break-inside: avoid;
   }
 
   .print-section-title {
-    font-size: 10.5pt;
+    font-size: 9.5pt;
     font-weight: 800;
     color: #111111;
-    margin: 0 0 6px 0;
-    padding-left: 7px;
-    border-left: 3.5px solid #111111;
-    line-height: 1.25;
+    margin: 0 0 4px 0;
+    padding-left: 6px;
+    border-left: 3px solid #111111;
+    line-height: 1.2;
   }
 
   .print-table {
@@ -617,10 +617,11 @@ strong, b {
   .print-table th,
   .print-table td {
     border: 1px solid #999999;
-    padding: 6px 9px;
-    font-size: 9.5pt;
+    padding: 4px 7px;
+    font-size: 8.5pt;
     vertical-align: middle;
     word-break: break-word;
+    line-height: 1.3;
   }
 
   .print-table th {
@@ -638,9 +639,9 @@ strong, b {
 
   .print-sub-th {
     background: #E8E8E8 !important;
-    font-size: 9pt !important;
+    font-size: 8.5pt !important;
     font-weight: 800 !important;
-    padding: 4px 9px !important;
+    padding: 3.5px 7px !important;
     color: #111111 !important;
   }
 
@@ -651,46 +652,60 @@ strong, b {
   .print-content-label {
     background: #F3F3F3 !important;
     border-bottom: 1px solid #999999;
-    padding: 5px 9px;
-    font-size: 9pt;
+    padding: 3.5px 7px;
+    font-size: 8.5pt;
     font-weight: 800;
     color: #111111;
   }
 
   .print-content-body {
-    padding: 8px 10px;
-    font-size: 9.5pt;
+    padding: 5px 8px;
+    font-size: 8.5pt;
     color: #111111;
     white-space: pre-wrap;
-    min-height: 36px;
-    max-height: 120px;
+    min-height: 24px;
+    max-height: 75px;
     overflow: hidden;
-    line-height: 1.5;
+    line-height: 1.35;
   }
 
   .print-content-body-tall {
-    min-height: 75px;
-    max-height: 180px;
+    min-height: 55px;
+    max-height: 120px;
+  }
+
+  .print-diagnosis-check-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    background: #F8F8F8 !important;
+    border-top: 1px solid #CCCCCC;
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #111111;
   }
 
   .print-handwriting-box {
     border: 1.5px solid #111111;
-    padding: 8px 11px 12px;
+    padding: 6px 9px 8px;
   }
 
   .print-handwriting-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 9pt;
+    font-size: 8.5pt;
     font-weight: 800;
     color: #111111;
-    padding-bottom: 6px;
+    padding-bottom: 4px;
     border-bottom: 1px solid #888888;
   }
 
   .print-handwriting-sub {
-    font-size: 8.5pt;
+    font-size: 8pt;
     font-weight: 600;
     color: #333333;
   }
@@ -701,17 +716,17 @@ strong, b {
   }
 
   .print-line {
-    height: 24px;
+    height: 19px;
     border-bottom: 1px dashed #BBBBBB;
   }
 
   .print-footer {
-    margin-top: 12px;
-    padding-top: 8px;
+    margin-top: 8px;
+    padding-top: 6px;
     border-top: 1.5px solid #111111;
     display: flex;
     justify-content: space-between;
-    font-size: 8.5pt;
+    font-size: 8pt;
     font-weight: 700;
     color: #333333;
   }

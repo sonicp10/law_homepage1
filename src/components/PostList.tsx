@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import PostCard from './PostCard';
+import { reportGoogleAdsPhoneClick } from '@/components/analytics/GoogleAdsTag';
 
 interface Post {
   id: string;
@@ -49,6 +50,7 @@ function InlineDiagnosisBanner({ className = '' }: { className?: string }) {
           </Link>
           <a
             href="tel:02-6405-6363"
+            onClick={() => reportGoogleAdsPhoneClick('inline_diagnosis_banner')}
             className="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all whitespace-nowrap"
           >
             <span>📞 무료 전화상담 연결</span>

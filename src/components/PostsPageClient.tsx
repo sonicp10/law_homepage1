@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { reportGoogleAdsPhoneClick } from '@/components/analytics/GoogleAdsTag';
 
 interface Post {
   id: string;
@@ -79,6 +80,7 @@ function InlineDiagnosisBanner({ category, className = '' }: { category: string;
           </Link>
           <a
             href="tel:02-6405-6363"
+            onClick={() => reportGoogleAdsPhoneClick('column_inline_banner')}
             className="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all whitespace-nowrap"
           >
             <span>📞 무료 전화상담 연결</span>
@@ -145,17 +147,17 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
       </div>
 
       {/* 검색 바 */}
-      <form onSubmit={handleSearch} className="mb-10 flex gap-3 max-w-xl mx-auto">
+      <form onSubmit={handleSearch} className="mb-10 flex gap-3 max-w-xl mx-auto mobile-search-form relative z-20">
         <input
           type="text"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           placeholder="키워드로 검색하세요 (예: 신청자격, 채무조정...)"
-          className="flex-1 px-5 py-3.5 bg-white border border-[var(--border)] rounded-xl focus:outline-none focus:border-[#A67C52] text-[var(--primary)] text-sm font-medium shadow-sm"
+          className="flex-1 min-w-0 px-4 sm:px-5 py-3.5 bg-white border border-[var(--border)] rounded-xl focus:outline-none focus:border-[#A67C52] text-[var(--primary)] text-sm font-medium shadow-sm"
         />
         <button
           type="submit"
-          className="px-5 sm:px-6 py-3.5 bg-[#A67C52] text-white rounded-xl font-bold text-sm hover:bg-[#8B6840] transition-all shadow-sm flex items-center justify-center gap-2 whitespace-nowrap flex-shrink-0"
+          className="px-4 sm:px-6 py-3.5 bg-[#A67C52] text-white rounded-xl font-bold text-sm hover:bg-[#8B6840] transition-all shadow-sm flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0"
         >
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4">
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />

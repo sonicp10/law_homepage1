@@ -163,6 +163,24 @@ export default function PostDetailClient({ backUrl }: { backUrl: string }) {
         }}
       />
 
+      {/* 상세 영역 끝 전환 브릿지 CTA */}
+      <div className="mt-10 p-5 sm:p-7 rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0F172A] border border-[#C5A059]/40 shadow-xl text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="text-center sm:text-left">
+          <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#C5A059]/20 border border-[#C5A059]/40 text-[#E5C158] text-[11px] font-extrabold mb-1.5">
+            100% 비밀보장 · 맞춤형 채무 탕감 시뮬레이션
+          </span>
+          <p className="text-base sm:text-lg font-extrabold leading-snug break-keep">
+            이 사례와 비슷한 상황인가요? 나의 예상 원금 탕감률을 바로 확인해 보세요.
+          </p>
+        </div>
+        <Link
+          href="/qna/diagnosis"
+          className="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-gradient-to-r from-[#C5A059] to-[#A67C52] hover:from-[#D4AF6A] hover:to-[#B5895D] text-[#0F172A] font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-lg whitespace-nowrap shrink-0"
+        >
+          <span>이 사례와 비슷한 상황인가요? 내 조건 1분 자가진단 받기 →</span>
+        </Link>
+      </div>
+
       {/* 하단 이전글 / 다음글 & 목록 네비게이션 바 (맨 위로 스크롤하지 않고 하단에서 즉시 이동) */}
       <nav aria-label="게시글 이동 네비게이션" className="mt-14 pt-8 border-t border-[var(--border)]">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -130,13 +130,13 @@ export default function DiagnosisPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto mobile-diagnosis-wrapper">
       {/* Progress Indicator */}
       {step < 4 && (
-        <div className="mb-12">
+        <div className="mb-12 mobile-diagnosis-progress">
           <div className="flex justify-between items-center mb-3">
             <span className="text-xs font-bold text-[var(--primary)]/40 uppercase tracking-widest">Diagnosis Progress</span>
-            <span className="text-sm font-bold text-[var(--secondary)]">{step} / 3</span>
+            <span className="text-sm font-bold text-[var(--secondary)]">자가진단 ({step} / 3)</span>
           </div>
           <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
             <div 
@@ -148,9 +148,9 @@ export default function DiagnosisPage() {
       )}
 
       {step === 1 && (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-[var(--primary)] mb-3">자가진단</h2>
+        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 mobile-diagnosis-step">
+          <div className="text-center mb-10 mobile-diagnosis-header">
+            <h2 className="text-3xl font-bold text-[var(--primary)] mb-3">자가진단 (1/3)</h2>
             <p className="text-[var(--primary)]/60">1분이면 충분합니다. 핵심 정보만 입력해 주세요.</p>
           </div>
 
@@ -259,10 +259,15 @@ export default function DiagnosisPage() {
               </label>
             </div>
 
+            <div className="px-4 py-3 rounded-xl bg-amber-50/90 border border-[#A67C52]/30 text-center text-xs sm:text-sm font-extrabold text-[#2C3E50] flex items-center justify-center gap-1.5">
+              <span>🔒</span>
+              <span>100% 비밀보장 · 상담 외 영업 연락 절대 없음</span>
+            </div>
+
             <button 
               type="button"
               onClick={nextStep}
-              className="w-full py-5 bg-[var(--primary)] text-white rounded-2xl font-bold text-lg shadow-lg hover:-translate-y-1 transition-all mt-6"
+              className="w-full py-5 bg-[var(--primary)] text-white rounded-2xl font-bold text-lg shadow-lg hover:-translate-y-1 transition-all mt-4 mobile-diagnosis-submit-btn"
             >
               다음 단계 (2/3)
             </button>
@@ -418,13 +423,18 @@ export default function DiagnosisPage() {
               </div>
             </div>
 
-            <div className="flex gap-4 mt-10">
+            <div className="mt-8 px-4 py-3.5 rounded-xl bg-amber-50/90 border border-[#A67C52]/35 text-center text-xs sm:text-sm font-extrabold text-[#2C3E50] flex items-center justify-center gap-1.5 shadow-sm">
+              <span>🔒</span>
+              <span>100% 비밀보장 · 상담 외 영업 연락 절대 없음</span>
+            </div>
+
+            <div className="flex gap-4 mt-4">
               <button type="button" onClick={prevStep} className="flex-1 py-5 bg-gray-100 text-[var(--primary)]/60 rounded-2xl font-bold">이전</button>
               <button 
                 type="button"
                 onClick={handleSubmit} 
                 disabled={isSubmitting}
-                className="flex-[2] py-5 bg-[var(--secondary)] text-[var(--primary)] rounded-2xl font-bold text-lg shadow-lg shadow-[var(--secondary)]/20 hover:-translate-y-1 transition-all disabled:opacity-50"
+                className="flex-[2] py-5 bg-[var(--secondary)] text-white rounded-2xl font-bold text-lg shadow-lg shadow-[var(--secondary)]/20 hover:-translate-y-1 transition-all disabled:opacity-50"
               >
                 {isSubmitting ? '제출 중...' : '무료 진단 결과 받기'}
               </button>

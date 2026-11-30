@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { reportGoogleAdsPhoneClick } from '@/components/analytics/GoogleAdsTag';
 
 export default function Header() {
   const [isHovered, setIsHovered] = useState(false);
@@ -73,7 +74,7 @@ export default function Header() {
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5 md:w-4 h-4 opacity-70">
               <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
             </svg>
-            <a href="tel:02-6405-6363" className="whitespace-nowrap hover:underline">상담문의 02-6405-6363</a>
+            <a href="tel:02-6405-6363" onClick={() => reportGoogleAdsPhoneClick('header_top_bar')} className="whitespace-nowrap hover:underline">상담문의 02-6405-6363</a>
           </div>
 
           {/* Center: Office Name & Service Center Info (Desktop Only) */}
@@ -150,6 +151,28 @@ export default function Header() {
               </svg>
             </button>
           </div>
+
+          {/* Mobile Sticky Quick-Nav Bar (max-width: 768px 전용 — PC display:none) */}
+          <nav className="mobile-quick-nav-bar" aria-label="모바일 핵심 퀵 메뉴">
+            {[
+              { label: '개인회생', href: '/rehab/step', activePrefix: '/rehab', isHighlight: false },
+              { label: '개인파산', href: '/bankruptcy/step', activePrefix: '/bankruptcy', isHighlight: false },
+              { label: '성공사례', href: '/s_story/rehab', activePrefix: '/s_story', isHighlight: false },
+              { label: '1분 진단', href: '/qna/diagnosis', activePrefix: '/qna', isHighlight: true },
+            ].map((item) => {
+              const isActive = pathname?.startsWith(item.activePrefix);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch={false}
+                  className={`mobile-quick-nav-item ${isActive ? 'is-active' : ''} ${item.isHighlight ? 'is-highlight' : ''}`}
+                >
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
         </header>
 
         {/* Desktop Mega Menu Dropdown */}
@@ -194,9 +217,9 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Mobile Menu Sidebar */}
+        {/* Mobile Menu Sidebar (z-index 최상위로 플로팅/하단바 위에 표시, 하단 스크롤 여백 확보) */}
         <div 
-          className={`lg:hidden fixed inset-0 z-[100] transition-all duration-300 ${
+          className={`lg:hidden fixed inset-0 z-[200] transition-all duration-300 ${
             isMobileMenuOpen ? 'visible' : 'invisible'
           }`}
         >
@@ -223,7 +246,7 @@ export default function Header() {
               </button>
             </div>
             
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto p-6 pb-[100px] mobile-drawer-scroll">
               {menuData.map((menu) => (
                 <div key={menu.title} className="mb-8">
                   <h3 className="text-lg font-bold text-[#A67C52] mb-3">{menu.title}</h3>
@@ -246,6 +269,7 @@ export default function Header() {
             <div className="p-6 bg-gray-50 border-t border-gray-100">
               <a 
                 href="tel:02-6405-6363" 
+                onClick={() => reportGoogleAdsPhoneClick('mobile_drawer')}
                 className="w-full py-4 bg-[var(--primary)] text-white rounded-xl font-bold flex items-center justify-center gap-2"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">

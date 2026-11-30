@@ -37,8 +37,8 @@ export default function HomePage() {
               </div>
             </h1>
 
-            {/* 수임료 부담 해소 핵심 안내 배너 (모바일/데스크톱 대형 고가독성) */}
-            <div className="mb-8 md:mb-10 flex flex-col gap-3.5 sm:gap-4 max-w-2xl mx-auto lg:mx-0 px-2 sm:px-0">
+            {/* 수임료 부담 해소 핵심 안내 배너 (데스크톱: 기존 2줄 유지 / 모바일: 3줄 핵심 안심 포인트 & 주력 CTA 계층화) */}
+            <div className="desktop-only-hero-cards mb-8 md:mb-10 flex flex-col gap-3.5 sm:gap-4 max-w-2xl mx-auto lg:mx-0 px-2 sm:px-0">
               <div className="flex items-center gap-3.5 sm:gap-4 px-5 sm:px-6 py-4 sm:py-5 bg-white/95 backdrop-blur-md rounded-2xl border-2 border-[#A67C52]/30 shadow-lg shadow-[var(--primary)]/5 hover:border-[#A67C52] transition-all text-left">
                 <span className="flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#A67C52] text-white flex items-center justify-center shadow-md">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 sm:w-6 sm:h-6">
@@ -61,13 +61,40 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
+
+            {/* 모바일(max-width: 768px) 전용 3줄 핵심 안심 포인트 카드 */}
+            <div className="mobile-only-hero-cards">
+              <div className="mobile-hero-trust-card">
+                <span className="mobile-hero-check-icon">✔</span>
+                <span><strong className="text-[#A67C52]">수임료 초기 부담 없이</strong> 무료 신청.</span>
+              </div>
+              <div className="mobile-hero-trust-card">
+                <span className="mobile-hero-check-icon">✔</span>
+                <span><strong className="text-[#A67C52]">독촉·압류 중단 절차</strong> 신속 진행.</span>
+              </div>
+              <div className="mobile-hero-trust-card">
+                <span className="mobile-hero-check-icon">✔</span>
+                <span><strong className="text-[#A67C52]">가족·직장 비밀보장</strong> 비대면 상담</span>
+              </div>
+            </div>
             
-            <div className="flex flex-col sm:flex-row gap-4 md:gap-5 justify-center lg:justify-start px-4 sm:px-0">
+            {/* 데스크톱 CTA (기존 디자인 100% 고정) */}
+            <div className="desktop-only-hero-ctas flex flex-col sm:flex-row gap-4 md:gap-5 justify-center lg:justify-start px-4 sm:px-0">
               <Link href="/qna/diagnosis" className="px-6 md:px-10 py-4 md:py-5 bg-[var(--primary)] text-white rounded-2xl font-bold text-base md:text-lg shadow-2xl shadow-[var(--primary)]/20 hover:-translate-y-1.5 transition-all text-center">
                 <span>1분 자가진단 바로가기 ➔</span>
               </Link>
               <Link href="#Request" className="px-6 md:px-10 py-4 md:py-5 bg-white/80 backdrop-blur-sm border-2 border-[var(--primary)] text-[var(--primary)] rounded-2xl font-bold text-base md:text-lg hover:bg-[var(--primary)] hover:text-white transition-all text-center">
                 빠른 상담 신청
+              </Link>
+            </div>
+
+            {/* 모바일(max-width: 768px) 전용 CTA 계층 구조 */}
+            <div className="mobile-only-hero-ctas">
+              <Link href="/qna/diagnosis" className="mobile-hero-primary-cta">
+                <span>내 예상 탕감액 · 월 변제금 1분 진단하기 →</span>
+              </Link>
+              <Link href="#Request" className="mobile-hero-secondary-cta">
+                <span>빠른 상담 신청</span>
               </Link>
             </div>
           </div>

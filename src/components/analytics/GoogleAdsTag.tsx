@@ -1,5 +1,13 @@
 export const GOOGLE_ADS_ID = 'AW-18530312690';
-export const GOOGLE_ADS_CONVERSION_SEND_TO = 'AW-18530312690/tHP2CO_lvqUdEPLD-INF';
+export const GOOGLE_ADS_CONVERSION_SEND_TO =
+  process.env.NEXT_PUBLIC_GOOGLE_ADS_LEAD_SEND_TO || 'AW-18530312690/tHP2CO_lvqUdEPLD-INF';
+/**
+ * [전화 통화 클릭 전환 라벨 안내]
+ * Google Ads에서 웹사이트 전화번호 클릭 전환 액션을 별도 생성한 경우,
+ * .env 파일에 NEXT_PUBLIC_GOOGLE_ADS_PHONE_SEND_TO="AW-18530312690/<전화전환라벨>" 을 입력하면 해당 라벨로도 전환 핑이 발송됩니다.
+ */
+export const GOOGLE_ADS_PHONE_CONVERSION_SEND_TO =
+  process.env.NEXT_PUBLIC_GOOGLE_ADS_PHONE_SEND_TO || '';
 
 export interface EnhancedConversionUserData {
   name?: string;
@@ -79,6 +87,39 @@ export const reportGoogleAdsConversion = (userData?: EnhancedConversionUserData)
   // (B) Google 태그(GT-5NRXB69M) 자동 이벤트/리드 양식 측정 규칙 호환을 위한 표준 generate_lead & form_submit 이벤트 동시 발송
   gtagFn('event', 'generate_lead', {
     send_to: GOOGLE_ADS_ID,
+    value: 1.0,
+    currency: 'KRW',
+  });
+};
+
+/**
+ * Google Ads 전화 상담 클릭(tel:02-6405-6363) 추적 이벤트 트리거
+ * - 기기(PC/모바일)와 무관하게 전화 링크 클릭 시 호출됩니다.
+ */
+export const reportGoogleAdsPhoneClick = (source = 'phone_link') => {
+  if (typeof window === 'undefined') return;
+
+  const dataLayer = (window.dataLayer = window.dataLayer || []);
+  const gtagFn: (...args: unknown[]) => void =
+    typeof window.gtag === 'function'
+      ? window.gtag
+      : function () {
+          // eslint-disable-next-line prefer-rest-params
+          dataLayer.push(arguments);
+        };
+
+  if (GOOGLE_ADS_PHONE_CONVERSION_SEND_TO) {
+    gtagFn('event', 'conversion', {
+      send_to: GOOGLE_ADS_PHONE_CONVERSION_SEND_TO,
+      value: 1.0,
+      currency: 'KRW',
+    });
+  }
+
+  gtagFn('event', 'phone_call_click', {
+    send_to: GOOGLE_ADS_ID,
+    event_category: 'engagement',
+    event_label: source,
     value: 1.0,
     currency: 'KRW',
   });

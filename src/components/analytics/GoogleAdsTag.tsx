@@ -34,13 +34,13 @@ export const reportGoogleAdsConversion = (userData?: EnhancedConversionUserData)
   if (typeof window === 'undefined') return;
 
   // gtag 함수가 아직 초기화되지 않은 경우에도 dataLayer 큐에 안전하게 적재되도록 보장
-  window.dataLayer = window.dataLayer || [];
+  const dataLayer = (window.dataLayer = window.dataLayer || []);
   const gtagFn: (...args: unknown[]) => void =
     typeof window.gtag === 'function'
       ? window.gtag
       : function () {
           // eslint-disable-next-line prefer-rest-params
-          window.dataLayer.push(arguments);
+          dataLayer.push(arguments);
         };
 
   // 1. 향상된 전환(Enhanced Conversions) 사용자 데이터 구성 및 전송

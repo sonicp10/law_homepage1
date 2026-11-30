@@ -110,8 +110,12 @@ export default function DiagnosisPage() {
       if (!response.ok) throw new Error('Submission failed');
       // 카카오 픽셀: 자가진단 제출 완료
       kakaoPixelEvent.signUp('SignUp');
-      // Google Ads: 리드 양식 제출 전환 이벤트 전송
-      reportGoogleAdsConversion();
+      // Google Ads: 리드 양식 제출 전환 이벤트 전송 (향상된 전환 user_data 포함)
+      reportGoogleAdsConversion({
+        name: formData.name,
+        phone: formData.phone,
+        location: formData.location,
+      });
       setStep(4);
     } catch (error) {
       console.error('Error:', error);

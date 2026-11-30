@@ -71,8 +71,12 @@ export default function RequestSection() {
         reset();
         // 카카오 픽셀: 메인 섹션 상담 신청 완료 이벤트 전송
         kakaoPixelEvent.completeRegistration('Consulting');
-        // Google Ads: 리드 양식 제출 전환 이벤트 전송
-        reportGoogleAdsConversion();
+        // Google Ads: 리드 양식 제출 전환 이벤트 전송 (향상된 전환 user_data 포함)
+        reportGoogleAdsConversion({
+          name: data.name,
+          phone: data.phone,
+          location: data.location,
+        });
         setTimeout(() => setIsSuccess(false), 5000);
       } else {
         alert('전송 중 오류가 발생했습니다.');

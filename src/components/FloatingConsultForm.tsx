@@ -149,8 +149,11 @@ export default function FloatingConsultForm() {
         // 카카오 픽셀: 상담 신청 완료 이벤트 전송 (가장 중요한 전환 이벤트)
         kakaoPixelEvent.completeRegistration('Consulting');
         
-        // Google Ads: 리드 양식 제출 전환 이벤트 전송
-        reportGoogleAdsConversion();
+        // Google Ads: 리드 양식 제출 전환 이벤트 전송 (향상된 전환 user_data 포함)
+        reportGoogleAdsConversion({
+          name: data.name,
+          phone: data.phone,
+        });
         
         // 3초 후 자동으로 닫기 (사용자 요청 사항)
         setTimeout(() => {

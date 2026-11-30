@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatPhone } from '@/lib/utils';
 import PrivacyModal from '@/components/PrivacyModal';
+import { reportGoogleAdsConversion } from '@/components/analytics/GoogleAdsTag';
+import { kakaoPixelEvent } from '@/components/analytics/KakaoPixel';
 
 export default function BoardWritePage() {
   const router = useRouter();
@@ -37,6 +39,13 @@ export default function BoardWritePage() {
       });
       if (res.ok) {
         setIsSubmitted(true);
+        kakaoPixelEvent.completeRegistration('BoardConsult');
+        reportGoogleAdsConversion({
+          name: formData.author,
+          phone: formData.phone,
+          email: formData.email,
+          location: formData.location,
+        });
       } else {
         alert('등록 중 오류가 발생했습니다.');
       }

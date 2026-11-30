@@ -29,7 +29,11 @@ export default function PhoneConsultPage() {
       if (res.ok) {
         setIsSubmitted(true);
         kakaoPixelEvent.completeRegistration('PhoneConsult');
-        reportGoogleAdsConversion();
+        reportGoogleAdsConversion({
+          name: formData.name,
+          phone: formData.phone,
+          location: formData.location,
+        });
       } else {
         alert('전송 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
       }

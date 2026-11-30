@@ -157,7 +157,9 @@ export default function PostDetailClient({ backUrl }: { backUrl: string }) {
       {/* 본문 — HTML 및 인터랙티브 스크립트 렌더링 (빈 단락 <p></p>이 브라우저에서 높이 0으로 붕괴되지 않도록 <p><br /></p>로 보존) */}
       <div
         ref={contentContainerRef}
-        className="prose-content"
+        className={`prose-content ${
+          post.category === 'REHAB' || post.category === 'BANKRUPTCY' ? 'column-html-content' : ''
+        }`}
         dangerouslySetInnerHTML={{
           __html: (post.content || '').replace(/<p(\s[^>]*)?><\/p>/gi, '<p$1><br /></p>'),
         }}

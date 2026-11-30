@@ -437,6 +437,71 @@ strong, b {
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
+ * [PC·모바일 공통 칼럼 본문(HTML 삽입 글) 양쪽 정렬 및 가독성 통일 (.column-html-content)]
+ * - 성공사례(SUCCESS_STORY) 본문 타이포그래피를 기준으로 About 개인회생 / About 개인파산의
+ *   삽입 HTML 인라인 스타일(text-align: left, word-break: keep-all 등)을 PC·모바일 공통으로 정규화합니다.
+ * - 범위 제한: 오직 .column-html-content 래퍼 내부에만 작용하며 외부 레이아웃에는 영향을 주지 않습니다.
+ * ────────────────────────────────────────────────────────────────────────── */
+.column-html-content {
+  font-family: "Pretendard Variable", Pretendard, 'Noto Sans KR', -apple-system, sans-serif;
+  line-height: 1.8;
+  letter-spacing: -0.01em;
+}
+
+/* 일반 문단(p), 리스트 항목(li), 강조/안내 박스(알아두세요·주의하세요·FAQ 답변 박스 등) 내부 설명 텍스트 양쪽 정렬 강제 통일 */
+.column-html-content p,
+.column-html-content li,
+.column-html-content blockquote,
+.column-html-content div[style*="background"],
+.column-html-content div[style*="border-left"],
+.column-html-content div[style*="padding-left"] {
+  text-align: justify !important;
+  text-justify: inter-character;
+  word-break: break-all !important;
+  overflow-wrap: break-word !important;
+  line-height: 1.8 !important;
+}
+
+/* 하단 서명 등 명시적으로 우측 정렬(text-align: right) 또는 가운데 정렬(text-align: center)이 지정된 문단은 원본 정렬 보존 */
+.column-html-content p[style*="text-align: right"],
+.column-html-content p[style*="text-align:right"],
+.column-html-content div[style*="text-align: right"],
+.column-html-content div[style*="text-align:right"] {
+  text-align: right !important;
+  word-break: keep-all !important;
+}
+
+.column-html-content p[style*="text-align: center"],
+.column-html-content p[style*="text-align:center"],
+.column-html-content div[style*="text-align: center"],
+.column-html-content div[style*="text-align:center"] {
+  text-align: center !important;
+  word-break: keep-all !important;
+}
+
+/* 표(th, td) 및 소제목(h1~h4)은 글자 깨짐 방지를 위해 keep-all 및 좌측 정렬 유지 */
+.column-html-content h1,
+.column-html-content h2,
+.column-html-content h3,
+.column-html-content h4,
+.column-html-content th {
+  word-break: keep-all !important;
+  overflow-wrap: break-word !important;
+}
+
+.column-html-content td {
+  text-align: justify !important;
+  text-justify: inter-character;
+  word-break: break-all !important;
+  overflow-wrap: break-word !important;
+  line-height: 1.65 !important;
+}
+.column-html-content td:first-child {
+  text-align: left !important;
+  word-break: keep-all !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
  * [0. PC 화면 무영향 보장 규칙 (Desktop Non-Regression)]
  * PC(min-width: 769px)에서는 모바일 신설 요소(.mobile-quick-nav-bar, .mobile-only-hero-cards, .mobile-only-hero-ctas, .mobile-case-bridge-cta)를 완전히 숨기고 기존 데스크톱 레이아웃을 100% 고정합니다.
  * ────────────────────────────────────────────────────────────────────────── */

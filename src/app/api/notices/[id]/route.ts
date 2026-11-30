@@ -49,20 +49,22 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       return NextResponse.json({ error: '공지사항을 찾을 수 없습니다.' }, { status: 404 });
     }
 
-    // 이전글 / 다음글 조회
+    // 이전글 / 다음글 및 게시판 활성 공지 개수 조회
     const siblings = await prisma.notice.findMany({
       where: { isPublished: true, showInBoard: true },
       orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
       select: { id: true, title: true, category: true, createdAt: true },
     });
 
-    const idx = siblings.findIndex((s) => s.id === notice.id);
+    const boardNoticeCount = siblings.length;
+    const idx = notice.showInBoard ? siblings.findIndex((s) => s.id === notice.id) : -1;
     const nextNotice = idx > 0 ? siblings[idx - 1] : null;
     const prevNotice = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null;
 
     const response = NextResponse.json(
       {
         ...notice,
+        boardNoticeCount,
         prevNotice,
         nextNotice,
       },

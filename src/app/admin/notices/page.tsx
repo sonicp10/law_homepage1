@@ -160,6 +160,9 @@ export default function AdminNoticesPage() {
           <p className="text-sm text-[var(--primary)]/60 mt-1">
             총 <span className="font-bold text-[#A67C52]">{total}건</span>의 공지가 등록되어 있습니다. 목록의 스위치로 <strong>게시판 · 상단 띠배너 · 메인 팝업</strong> 노출을 즉시 ON/OFF 할 수 있습니다.
           </p>
+          <p className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-xl mt-2 inline-block">
+            ※ 메인 팝업은 홈페이지 메인(/) 진입 시 노출되며, 공지사항 목록에는 &apos;게시판 ON&apos; 상태인 글만 표시됩니다.
+          </p>
         </div>
 
         <div className="flex items-center gap-2">

@@ -186,10 +186,10 @@ export default function NoticeForm({
           <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-extrabold text-[#2C3E50]">
-                📡 노출 채널 선택 (다중 선택 가능) *
+                📡 노출 채널 선택 (다중 선택 가능 · 기본값: 게시판 노출 ON) *
               </span>
               <span className="text-xs text-amber-800 font-medium">
-                선택한 채널에 동시에 노출되며, 목록에서도 언제든 ON/OFF 할 수 있습니다.
+                ※ 메인 팝업은 홈페이지 메인(/) 진입 시 노출되며, 공지사항 목록에는 &apos;게시판 노출(ON)&apos; 상태인 글만 표시됩니다.
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

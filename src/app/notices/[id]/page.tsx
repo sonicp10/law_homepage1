@@ -21,6 +21,8 @@ interface NoticeDetail {
   popupImageUrl: string | null;
   linkUrl: string | null;
   isPinned: boolean;
+  showInBoard?: boolean;
+  boardNoticeCount?: number;
   viewCount: number;
   createdAt: string;
   prevNotice?: AdjacentNotice | null;
@@ -87,14 +89,16 @@ export default function NoticeDetailPage() {
   }
 
   const displayImage = notice.popupImageUrl || notice.thumbnailUrl;
+  // 게시판 OFF(팝업/배너 전용 공지)이거나 게시판에 공개된 글이 없는 경우 빈 목록 대신 홈(/)으로 안내하고 이전/다음 영역을 숨김
+  const isPopupOnlyNotice = notice.showInBoard === false || (notice.boardNoticeCount ?? 0) === 0;
 
   return (
     <div className="max-w-4xl mx-auto">
       <Link
-        href="/notices"
+        href={isPopupOnlyNotice ? '/' : '/notices'}
         className="inline-flex items-center gap-2 text-[var(--primary)]/50 hover:text-[#A67C52] transition-colors text-sm font-semibold mb-6"
       >
-        ← 공지사항 목록으로 돌아가기
+        {isPopupOnlyNotice ? '← 홈으로 돌아가기' : '← 공지사항 목록으로 돌아가기'}
       </Link>
 
       <div className="bg-white rounded-3xl border border-[var(--border)] shadow-sm p-6 sm:p-10">
@@ -153,38 +157,49 @@ export default function NoticeDetailPage() {
         )}
       </div>
 
-      {/* 이전글 / 다음글 */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
-        {notice.prevNotice ? (
-          <Link
-            href={`/notices/${notice.prevNotice.id}`}
-            className="p-4 rounded-2xl bg-white border border-[var(--border)] hover:border-[#A67C52] transition-all"
-          >
-            <span className="text-xs font-bold text-[#A67C52] block mb-1">이전 공지</span>
-            <p className="text-sm font-bold text-[var(--primary)] truncate">{notice.prevNotice.title}</p>
-          </Link>
-        ) : (
-          <div className="p-4 rounded-2xl bg-gray-50 border border-dashed border-[var(--border)] opacity-60">
-            <span className="text-xs font-bold text-gray-400 block mb-1">이전 공지</span>
-            <p className="text-sm text-gray-400">이전 공지사항이 없습니다.</p>
-          </div>
-        )}
+      {/* 이전글 / 다음글 (게시판 ON 상태인 공지일 때만 표시, 팝업 전용 공지는 홈 이동 버튼 표시) */}
+      {!isPopupOnlyNotice ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+          {notice.prevNotice ? (
+            <Link
+              href={`/notices/${notice.prevNotice.id}`}
+              className="p-4 rounded-2xl bg-white border border-[var(--border)] hover:border-[#A67C52] transition-all"
+            >
+              <span className="text-xs font-bold text-[#A67C52] block mb-1">이전 공지</span>
+              <p className="text-sm font-bold text-[var(--primary)] truncate">{notice.prevNotice.title}</p>
+            </Link>
+          ) : (
+            <div className="p-4 rounded-2xl bg-gray-50 border border-dashed border-[var(--border)] opacity-60">
+              <span className="text-xs font-bold text-gray-400 block mb-1">이전 공지</span>
+              <p className="text-sm text-gray-400">이전 공지사항이 없습니다.</p>
+            </div>
+          )}
 
-        {notice.nextNotice ? (
+          {notice.nextNotice ? (
+            <Link
+              href={`/notices/${notice.nextNotice.id}`}
+              className="p-4 rounded-2xl bg-white border border-[var(--border)] hover:border-[#A67C52] transition-all sm:text-right"
+            >
+              <span className="text-xs font-bold text-[#A67C52] block mb-1">다음 공지</span>
+              <p className="text-sm font-bold text-[var(--primary)] truncate">{notice.nextNotice.title}</p>
+            </Link>
+          ) : (
+            <div className="p-4 rounded-2xl bg-gray-50 border border-dashed border-[var(--border)] opacity-60 sm:text-right">
+              <span className="text-xs font-bold text-gray-400 block mb-1">다음 공지</span>
+              <p className="text-sm text-gray-400">다음 공지사항이 없습니다.</p>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="mt-8 flex justify-center">
           <Link
-            href={`/notices/${notice.nextNotice.id}`}
-            className="p-4 rounded-2xl bg-white border border-[var(--border)] hover:border-[#A67C52] transition-all sm:text-right"
+            href="/"
+            className="px-6 py-3 rounded-xl bg-white border border-[var(--border)] hover:border-[#A67C52] text-[var(--primary)] font-bold text-sm transition-all shadow-xs"
           >
-            <span className="text-xs font-bold text-[#A67C52] block mb-1">다음 공지</span>
-            <p className="text-sm font-bold text-[var(--primary)] truncate">{notice.nextNotice.title}</p>
+            ← 홈으로 돌아가기
           </Link>
-        ) : (
-          <div className="p-4 rounded-2xl bg-gray-50 border border-dashed border-[var(--border)] opacity-60 sm:text-right">
-            <span className="text-xs font-bold text-gray-400 block mb-1">다음 공지</span>
-            <p className="text-sm text-gray-400">다음 공지사항이 없습니다.</p>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

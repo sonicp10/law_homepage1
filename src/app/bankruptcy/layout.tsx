@@ -4,9 +4,9 @@ import TabNavigation from '@/components/TabNavigation';
 import ServicePageTracker from '@/components/analytics/ServicePageTracker';
 
 const bankruptcyTabs = [
+  { label: 'About 개인파산', href: '/bankruptcy/posts' },
   { label: '개인파산절차', href: '/bankruptcy/step' },
   { label: '자주묻는 질문', href: '/bankruptcy/ask' },
-  { label: 'About 개인파산', href: '/bankruptcy/posts' },
 ];
 
 export default function BankruptcyLayout({ children }: { children: React.ReactNode }) {

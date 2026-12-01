@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
 export default function BankruptcyPage() {
-  redirect('/bankruptcy/step');
+  redirect('/bankruptcy/posts');
 }

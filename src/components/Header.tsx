@@ -29,20 +29,20 @@ export default function Header() {
     },
     {
       title: '개인회생',
-      href: '/rehab',
+      href: '/rehab/posts',
       subMenus: [
+        { name: 'About 개인회생', href: '/rehab/posts' },
         { name: '개인회생절차', href: '/rehab/step' },
         { name: '자주묻는 질문', href: '/rehab/ask' },
-        { name: 'About 개인회생', href: '/rehab/posts' },
       ],
     },
     {
       title: '개인파산',
-      href: '/bankruptcy',
+      href: '/bankruptcy/posts',
       subMenus: [
+        { name: 'About 개인파산', href: '/bankruptcy/posts' },
         { name: '개인파산절차', href: '/bankruptcy/step' },
         { name: '자주묻는 질문', href: '/bankruptcy/ask' },
-        { name: 'About 개인파산', href: '/bankruptcy/posts' },
       ],
     },
     {
@@ -160,8 +160,8 @@ export default function Header() {
           {/* Mobile Sticky Quick-Nav Bar (max-width: 768px 전용 — PC display:none) */}
           <nav className="mobile-quick-nav-bar" aria-label="모바일 핵심 퀵 메뉴">
             {[
-              { label: '개인회생', href: '/rehab/step', activePrefix: '/rehab', isHighlight: false },
-              { label: '개인파산', href: '/bankruptcy/step', activePrefix: '/bankruptcy', isHighlight: false },
+              { label: '개인회생', href: '/rehab/posts', activePrefix: '/rehab', isHighlight: false },
+              { label: '개인파산', href: '/bankruptcy/posts', activePrefix: '/bankruptcy', isHighlight: false },
               { label: '성공사례', href: '/s_story/rehab', activePrefix: '/s_story', isHighlight: false },
               { label: '1분 진단', href: '/qna/diagnosis', activePrefix: '/qna', isHighlight: true },
             ].map((item) => {

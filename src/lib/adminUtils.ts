@@ -5,6 +5,7 @@
  */
 
 const SOURCE_LABEL_MAP: Record<string, string> = {
+  DIAGNOSIS_V3: '1분 자가진단',
   DIAGNOSIS_V2: '1분 자가진단',
   DIAGNOSIS_V1: '1분 자가진단',
   DIAGNOSIS: '1분 자가진단',

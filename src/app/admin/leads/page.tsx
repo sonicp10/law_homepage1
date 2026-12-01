@@ -488,86 +488,127 @@ export default function AdminLeadsPage() {
                 </div>
               </div>
 
-              {/* 자가진단 항목 (extraInfo가 있는 경우) */}
+              {/* 자가진단 항목 (extraInfo가 있는 경우 — 1~6번 상담일지 구조 + 기존 데이터 하위 호환) */}
               {selectedLead.extraInfo ? (
                 <div className="space-y-4">
                   <h4 className="text-sm font-bold text-[#0F172A] flex items-center gap-2 px-1">
-                    <Scale className="w-4 h-4 text-[#C5A059]" /> 1분 자가진단 세부 내역
+                    <Scale className="w-4 h-4 text-[#C5A059]" /> 1분 자가진단 세부 내역 (상담일지 자동 연동)
                   </h4>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* 카테고리 1: 소득 자격 */}
+                    {/* 01. 직업·소득 및 가족 현황 */}
                     <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-3">
                       <div className="text-xs font-bold text-[#C5A059] flex items-center gap-1.5 uppercase tracking-wider">
-                        <Briefcase className="w-3.5 h-3.5" /> 01. 인적 및 소득 자격
+                        <Briefcase className="w-3.5 h-3.5" /> 1~2. 직업·소득 및 가족 현황
                       </div>
                       <table className="w-full text-sm divide-y divide-gray-100">
                         <tbody>
-                          <tr className="py-2 flex justify-between">
-                            <td className="text-gray-400">생년월일</td>
-                            <td className="font-semibold text-gray-800">{selectedLead.extraInfo.birth || '-'}</td>
+                          <tr className="py-2 flex justify-between gap-2">
+                            <td className="text-gray-400 shrink-0">직업(소득) 유형</td>
+                            <td className="font-semibold text-gray-800 text-right">{selectedLead.extraInfo.occupation || '-'}</td>
                           </tr>
-                          <tr className="py-2 flex justify-between">
-                            <td className="text-gray-400">현재 직업</td>
-                            <td className="font-semibold text-gray-800">{selectedLead.extraInfo.occupation || '-'}</td>
+                          <tr className="py-2 flex justify-between gap-2">
+                            <td className="text-gray-400 shrink-0">월 평균 소득</td>
+                            <td className="font-semibold text-[#C5A059] text-right">{selectedLead.extraInfo.monthlyIncome || '-'}</td>
                           </tr>
-                          <tr className="py-2 flex justify-between">
-                            <td className="text-gray-400">월 평균 소득</td>
-                            <td className="font-semibold text-[#C5A059]">{selectedLead.extraInfo.monthlyIncome || '-'}</td>
+                          <tr className="py-2 flex justify-between gap-2">
+                            <td className="text-gray-400 shrink-0">혼인 여부</td>
+                            <td className="font-semibold text-gray-800 text-right">{selectedLead.extraInfo.maritalStatus || '-'}</td>
+                          </tr>
+                          <tr className="py-2 flex justify-between gap-2">
+                            <td className="text-gray-400 shrink-0">부양가족</td>
+                            <td className="font-semibold text-gray-800 text-right">{selectedLead.extraInfo.dependents || selectedLead.extraInfo.familyCount || '-'}</td>
+                          </tr>
+                          {selectedLead.extraInfo.birth && (
+                            <tr className="py-2 flex justify-between gap-2">
+                              <td className="text-gray-400 shrink-0">생년월일</td>
+                              <td className="font-semibold text-gray-800 text-right">{selectedLead.extraInfo.birth}</td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* 02. 재산 및 채무 현황 */}
+                    <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-3">
+                      <div className="text-xs font-bold text-[#C5A059] flex items-center gap-1.5 uppercase tracking-wider">
+                        <Wallet className="w-3.5 h-3.5" /> 3~4. 재산 및 채무 현황
+                      </div>
+                      <table className="w-full text-sm divide-y divide-gray-100">
+                        <tbody>
+                          <tr className="py-2 flex justify-between gap-2">
+                            <td className="text-gray-400 shrink-0">거주 형태</td>
+                            <td className="font-semibold text-gray-800 text-right">{selectedLead.extraInfo.housingType || '-'}</td>
+                          </tr>
+                          <tr className="py-2 flex justify-between gap-2">
+                            <td className="text-gray-400 shrink-0">보유 자산</td>
+                            <td className="font-semibold text-gray-800 text-right">
+                              {Array.isArray(selectedLead.extraInfo.assets) && selectedLead.extraInfo.assets.length > 0
+                                ? selectedLead.extraInfo.assets.join(', ')
+                                : selectedLead.extraInfo.hasMajorAssets || '-'}
+                            </td>
+                          </tr>
+                          <tr className="py-2 flex justify-between gap-2">
+                            <td className="text-gray-400 shrink-0">총 채무 규모</td>
+                            <td className="font-bold text-[#e74c3c] text-right">{selectedLead.extraInfo.totalDebt || selectedLead.debtAmount || '-'}</td>
+                          </tr>
+                          <tr className="py-2 flex justify-between gap-2">
+                            <td className="text-gray-400 shrink-0">채무 유형</td>
+                            <td className="font-semibold text-gray-800 text-right">
+                              {Array.isArray(selectedLead.extraInfo.debtTypes) && selectedLead.extraInfo.debtTypes.length > 0
+                                ? selectedLead.extraInfo.debtTypes.join(', ')
+                                : selectedLead.extraInfo.debtComposition || '-'}
+                            </td>
+                          </tr>
+                          <tr className="py-2 flex justify-between gap-2">
+                            <td className="text-gray-400 shrink-0">주된 채무 사유</td>
+                            <td className="font-semibold text-gray-800 text-right">
+                              {Array.isArray(selectedLead.extraInfo.debtReasons) && selectedLead.extraInfo.debtReasons.length > 0
+                                ? selectedLead.extraInfo.debtReasons.join(', ')
+                                : selectedLead.extraInfo.debtReason || '-'}
+                            </td>
                           </tr>
                         </tbody>
                       </table>
                     </div>
 
-                    {/* 카테고리 2: 재산 및 채무 */}
-                    <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-3">
-                      <div className="text-xs font-bold text-[#C5A059] flex items-center gap-1.5 uppercase tracking-wider">
-                        <Wallet className="w-3.5 h-3.5" /> 02. 재산 및 채무 상황
-                      </div>
-                      <table className="w-full text-sm divide-y divide-gray-100">
-                        <tbody>
-                          <tr className="py-2 flex justify-between">
-                            <td className="text-gray-400">총 채무 원금</td>
-                            <td className="font-bold text-[#e74c3c]">{selectedLead.extraInfo.totalDebt || selectedLead.debtAmount || '-'}</td>
-                          </tr>
-                          <tr className="py-2 flex justify-between">
-                            <td className="text-gray-400">채권자 수</td>
-                            <td className="font-semibold text-gray-800">{selectedLead.extraInfo.creditorCount ? `${selectedLead.extraInfo.creditorCount}곳` : '-'}</td>
-                          </tr>
-                          <tr className="py-2 flex justify-between">
-                            <td className="text-gray-400">거주 형태</td>
-                            <td className="font-semibold text-gray-800">{selectedLead.extraInfo.housingType || '-'}</td>
-                          </tr>
-                          <tr className="py-2 flex justify-between">
-                            <td className="text-gray-400">주요 자산 보유</td>
-                            <td className="font-semibold text-gray-800">{selectedLead.extraInfo.hasMajorAssets || '-'}</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-
-                    {/* 카테고리 3: 심층 상황 */}
+                    {/* 03. 과거 이력 및 특수 해당 사항 */}
                     <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-3 md:col-span-2">
                       <div className="text-xs font-bold text-[#C5A059] flex items-center gap-1.5 uppercase tracking-wider">
-                        <ShieldAlert className="w-3.5 h-3.5" /> 03. 면책 이력 및 독촉 상황
+                        <ShieldAlert className="w-3.5 h-3.5" /> 5~6. 과거 이력 및 특수 해당 사항
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                        <div className="flex justify-between border-b pb-2 md:border-none md:pb-0">
-                          <span className="text-gray-400">주된 채무 사유</span>
-                          <strong className="text-gray-800">{selectedLead.extraInfo.debtReason || '-'}</strong>
-                        </div>
-                        <div className="flex justify-between border-b pb-2 md:border-none md:pb-0">
-                          <span className="text-gray-400">최근 면책 이력</span>
+                      <div className="space-y-2.5 text-sm">
+                        <div className="flex justify-between items-center border-b border-gray-100 pb-2">
+                          <span className="text-gray-400">과거 회생·파산·신용회복 이력</span>
                           <strong className="text-gray-800">{selectedLead.extraInfo.reliefHistory || '-'}</strong>
                         </div>
-                        <div className="flex justify-between md:col-span-2 pt-2">
-                          <span className="text-gray-400 font-semibold">현재 압류 / 독촉 상태</span>
-                          <span className={`px-2.5 py-0.5 rounded font-bold text-xs ${
-                            selectedLead.extraInfo.seizureHistory === '진행 중' ? 'bg-red-50 text-red-600 border border-red-200' : 'bg-green-50 text-green-700 border border-green-200'
-                          }`}>
-                            {selectedLead.extraInfo.seizureHistory || '-'}
-                          </span>
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1.5 border-b border-gray-100 pb-2">
+                          <span className="text-gray-400 shrink-0">특수 해당 사항</span>
+                          <div className="flex flex-wrap gap-1.5 justify-end">
+                            {Array.isArray(selectedLead.extraInfo.specialConditions) && selectedLead.extraInfo.specialConditions.length > 0 ? (
+                              selectedLead.extraInfo.specialConditions.map((cond: string) => (
+                                <span
+                                  key={cond}
+                                  className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200"
+                                >
+                                  ✓ {cond}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-gray-500 font-medium">해당 없음 / 미선택</span>
+                            )}
+                          </div>
                         </div>
+                        {selectedLead.extraInfo.seizureHistory && (
+                          <div className="flex justify-between items-center pt-1">
+                            <span className="text-gray-400 font-semibold">현재 압류 / 독촉 상태</span>
+                            <span className={`px-2.5 py-0.5 rounded font-bold text-xs ${
+                              selectedLead.extraInfo.seizureHistory.includes('진행') ? 'bg-red-50 text-red-600 border border-red-200' : 'bg-green-50 text-green-700 border border-green-200'
+                            }`}>
+                              {selectedLead.extraInfo.seizureHistory}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

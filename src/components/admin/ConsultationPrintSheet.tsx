@@ -127,6 +127,9 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
 
   // 자가진단 자동 생성 요약("소득유형: ... / 월소득: ...")과 의뢰인이 실제 작성한 순수 문의 메모를 구분
   const getClientInquiryContent = (): string | null => {
+    if (hasVal(extra.additionalMemo)) {
+      return String(extra.additionalMemo).trim();
+    }
     if (!data.content || !data.content.trim()) return null;
     const raw = data.content.trim();
     if (data.kind === 'LEAD' && (raw.startsWith('소득유형:') || raw.startsWith('사유:'))) {
@@ -137,7 +140,7 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
 
   const clientInquiryContent = getClientInquiryContent();
 
-  // DB 값 기반 체크박스 자동 매칭 헬퍼
+  // DB 값 기반 체크박스 자동 매칭 헬퍼 (1~6번 상담일지 전 항목 연동)
   const occupationStr = String(extra.occupation || '');
   const isSalaried = occupationStr.includes('직장') || occupationStr.includes('급여');
   const isBusiness = occupationStr.includes('자영') || occupationStr.includes('사업');
@@ -148,11 +151,50 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
   const isSingle = maritalStr.includes('미혼');
   const isDivorced = maritalStr.includes('이혼');
 
+  const dependentsStr = String(extra.dependents || extra.familyCount || '');
+  const hasDependents = hasVal(dependentsStr) && !dependentsStr.includes('없음') && !dependentsStr.includes('1인');
+  const noDependents = hasVal(dependentsStr) && (dependentsStr.includes('없음') || dependentsStr.includes('1인'));
+
   const housingStr = String(extra.housingType || '');
   const isMonthlyRent = housingStr.includes('월세');
   const isJeonse = housingStr.includes('전세');
   const isOwned = housingStr.includes('자가');
   const isFreeHousing = housingStr.includes('무상');
+
+  const assetsList: string[] = Array.isArray(extra.assets) ? extra.assets : [];
+  const assetsStr = assetsList.length > 0 ? assetsList.join(', ') : String(extra.hasMajorAssets || '');
+  const hasCarAsset = assetsStr.includes('차량');
+  const hasInsuranceAsset = assetsStr.includes('보험');
+  const hasRealEstateAsset = assetsStr.includes('부동산');
+  const hasBusinessAsset = assetsStr.includes('사업설비') || assetsStr.includes('재고');
+
+  const debtTypesList: string[] = Array.isArray(extra.debtTypes) ? extra.debtTypes : [];
+  const debtTypesStr = debtTypesList.length > 0 ? debtTypesList.join(', ') : String(extra.debtComposition || extra.creditorType || '');
+  const hasTaxDebt = debtTypesStr.includes('세금') || debtTypesStr.includes('조세') || debtTypesStr.includes('건보');
+  const hasBankCardDebt = debtTypesStr.includes('은행') || debtTypesStr.includes('카드') || debtTypesStr.includes('신용');
+  const hasFourthTierDebt = debtTypesStr.includes('4금융') || debtTypesStr.includes('저축은행') || debtTypesStr.includes('대부');
+  const hasPrivateLoanDebt = debtTypesStr.includes('사채');
+  const hasJointGuarantee = debtTypesStr.includes('연대보증');
+
+  const debtReasonsText =
+    Array.isArray(extra.debtReasons) && extra.debtReasons.length > 0
+      ? extra.debtReasons.join(', ')
+      : hasVal(extra.debtReason)
+      ? String(extra.debtReason)
+      : '';
+
+  const specialList: string[] = Array.isArray(extra.specialConditions) ? extra.specialConditions : [];
+  const hasLegalAidSpecial = specialList.some((c) => c.includes('60세') || c.includes('기초수급') || c.includes('차상위') || c.includes('장애인'));
+  const hasShortTermSpecial = specialList.some((c) => c.includes('30세') || c.includes('한부모') || c.includes('2자녀') || c.includes('전세사기'));
+  const hasRecentLoanSpecial =
+    specialList.some((c) => c.includes('최근 1년 이내 신규 대출')) ||
+    (hasVal(extra.recentLoans) && !String(extra.recentLoans).includes('없음'));
+
+  const reliefStr = String(extra.reliefHistory || '');
+  const hasNoReliefHistory = reliefStr === '없음' || reliefStr.includes('없음');
+  const hasRehabHistory = reliefStr.includes('개인회생');
+  const hasBankruptcyHistory = reliefStr.includes('파산');
+  const hasCreditRecoveryHistory = reliefStr.includes('신용회복');
 
   const totalDebtVal = extra.totalDebt || data.debtAmount;
 
@@ -321,18 +363,8 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
                   <span className="print-th-sub">19세 미만 및 21세 미만 미자립 성년</span>
                 </th>
                 <td>
-                  {hasVal(extra.dependents || extra.familyCount) ? (
-                    <>
-                      <span className="print-db-badge">{extra.dependents || extra.familyCount}</span>
-                      <Chk label="유 (   명)" />
-                      <Chk label="무" />
-                    </>
-                  ) : (
-                    <>
-                      <Chk label="유 (   명)" />
-                      <Chk label="무" />
-                    </>
-                  )}
+                  <Chk label={hasDependents ? `유 (${dependentsStr})` : '유 (   명)'} checked={hasDependents} />
+                  <Chk label="무" checked={noDependents} />
                 </td>
               </tr>
               <tr>
@@ -385,9 +417,7 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
                   <span className="print-th-sub">년식, 소유자, 환가예상액, 저당설정</span>
                 </th>
                 <td className="print-blank-line">
-                  {hasVal(extra.hasMajorAssets) && String(extra.hasMajorAssets).includes('차량')
-                    ? `입력: ${extra.hasMajorAssets}`
-                    : ''}
+                  {hasCarAsset ? <span className="print-db-badge">✓ 보유 선택 (상세 확인)</span> : ''}
                 </td>
                 <th>
                   차량 (배우자)
@@ -400,7 +430,9 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
                   3. 보험 (본인)
                   <span className="print-th-sub">예상해약환급금</span>
                 </th>
-                <td className="print-blank-line" />
+                <td className="print-blank-line">
+                  {hasInsuranceAsset ? <span className="print-db-badge">✓ 보유 선택 (해약환급금 확인)</span> : ''}
+                </td>
                 <th>
                   보험 (배우자)
                   <span className="print-th-sub">예상해약환급금</span>
@@ -413,9 +445,7 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
                   <span className="print-th-sub">종류[토지·건물·집합건물], 권리[소유·질·전세권], 환가액, 담보</span>
                 </th>
                 <td className="print-blank-line">
-                  {hasVal(extra.hasMajorAssets) && String(extra.hasMajorAssets).includes('부동산')
-                    ? `입력: ${extra.hasMajorAssets}`
-                    : ''}
+                  {hasRealEstateAsset ? <span className="print-db-badge">✓ 보유 선택 (시세·담보 확인)</span> : ''}
                 </td>
                 <th>
                   부동산 (배우자)
@@ -430,7 +460,9 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
                   5. 사업자산 (본인)
                   <span className="print-th-sub">사업설비, 재고, 비품, 대여금, 매출금 (사업자)</span>
                 </th>
-                <td className="print-blank-line" />
+                <td className="print-blank-line">
+                  {hasBusinessAsset ? <span className="print-db-badge">✓ 보유 선택 (설비·재고 확인)</span> : ''}
+                </td>
                 <th>
                   사업자산 (배우자)
                   <span className="print-th-sub">사업설비, 재고, 비품, 대여금, 매출금</span>
@@ -450,13 +482,13 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
               <tr>
                 <th>채권사 유형</th>
                 <td colSpan={3}>
-                  <Chk label="조세" />
-                  <Chk label="은행 및 카드" />
-                  <Chk label="4금융" />
-                  <Chk label="사채" />
+                  <Chk label="조세" checked={hasTaxDebt} />
+                  <Chk label="은행 및 카드" checked={hasBankCardDebt} />
+                  <Chk label="4금융" checked={hasFourthTierDebt} />
+                  <Chk label="사채" checked={hasPrivateLoanDebt} />
                   <Chk label="기타" />
-                  {(hasVal(extra.debtComposition) || hasVal(extra.creditorType)) && (
-                    <span className="print-db-badge">입력: {extra.debtComposition || extra.creditorType}</span>
+                  {hasVal(debtTypesStr) && (
+                    <span className="print-db-badge">입력: {debtTypesStr}</span>
                   )}
                 </td>
               </tr>
@@ -469,14 +501,14 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
                 </td>
                 <th>연대보증</th>
                 <td>
-                  <Chk label="유" />
+                  <Chk label="유" checked={hasJointGuarantee} />
                   <Chk label="무" />
                 </td>
               </tr>
               <tr>
                 <th>채권 발생원인</th>
                 <td colSpan={3} className="print-blank-line">
-                  {hasVal(extra.debtReason) ? <strong>{extra.debtReason}</strong> : ''}
+                  {hasVal(debtReasonsText) ? <strong>{debtReasonsText}</strong> : ''}
                 </td>
               </tr>
               <tr>
@@ -485,11 +517,8 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
                   <span className="print-th-sub">총 원금의 100분의 40 이하 여부</span>
                 </th>
                 <td colSpan={3}>
-                  {hasVal(extra.recentLoans) && (
-                    <span className="print-db-badge">입력: {extra.recentLoans}</span>
-                  )}
                   <Chk label="해당없음" />
-                  <Chk label="있음" />
+                  <Chk label="있음" checked={hasRecentLoanSpecial} />
                   <span className="print-chk-item">(약 ________만원 / 사용처: ____________________________ )</span>
                 </td>
               </tr>
@@ -506,6 +535,9 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
               <tr>
                 <th>소송구조 대상</th>
                 <td colSpan={3}>
+                  {hasLegalAidSpecial && (
+                    <span className="print-db-badge">✓ 자가진단 해당 체크 (세부 확인)</span>
+                  )}
                   <Chk label="기초생활수급자" />
                   <Chk label="차상위계층" />
                   <Chk label="한부모가정" />
@@ -518,6 +550,9 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
                   <span className="print-th-sub">단축 가능자</span>
                 </th>
                 <td colSpan={3}>
+                  {hasShortTermSpecial && (
+                    <span className="print-db-badge">✓ 자가진단 해당 체크 (세부 확인)</span>
+                  )}
                   <Chk label="65세 이상 노인" />
                   <Chk label="장애의 정도가 심한 장애인" />
                   <Chk label="30세 미만 청년" />
@@ -550,16 +585,16 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
                 <th>면책·조정 이력</th>
                 <td colSpan={3}>
                   <span className="print-chk-item"><strong>개인회생:</strong></span>
-                  <Chk label="유" />
-                  <Chk label="무" />
+                  <Chk label="유" checked={hasRehabHistory} />
+                  <Chk label="무" checked={hasNoReliefHistory} />
                   <span className="print-chk-item">| <strong>파산면책:</strong></span>
-                  <Chk label="유" />
-                  <Chk label="무" />
+                  <Chk label="유" checked={hasBankruptcyHistory} />
+                  <Chk label="무" checked={hasNoReliefHistory} />
                   <span className="print-chk-item">| <strong>신용회복:</strong></span>
-                  <Chk label="유" />
-                  <Chk label="무" />
-                  {hasVal(extra.reliefHistory) && (
-                    <span className="print-db-badge">입력: {extra.reliefHistory}</span>
+                  <Chk label="유" checked={hasCreditRecoveryHistory} />
+                  <Chk label="무" checked={hasNoReliefHistory} />
+                  {hasVal(reliefStr) && (
+                    <span className="print-db-badge">입력: {reliefStr}</span>
                   )}
                 </td>
               </tr>

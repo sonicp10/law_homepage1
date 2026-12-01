@@ -3,6 +3,27 @@ import prisma from '@/lib/prisma';
 import * as z from 'zod';
 import { sendAdminNotification } from '@/lib/mailer';
 
+const extraInfoSchema = z
+  .object({
+    occupation: z.string().optional(),
+    monthlyIncome: z.string().optional(),
+    maritalStatus: z.string().optional(),
+    dependents: z.string().optional(),
+    housingType: z.string().optional(),
+    assets: z.array(z.string()).optional(),
+    hasMajorAssets: z.string().optional(),
+    totalDebt: z.string().optional(),
+    debtTypes: z.array(z.string()).optional(),
+    debtComposition: z.string().optional(),
+    debtReasons: z.array(z.string()).optional(),
+    debtReason: z.string().optional(),
+    reliefHistory: z.string().optional(),
+    specialConditions: z.array(z.string()).optional(),
+    recentLoans: z.string().optional(),
+    additionalMemo: z.string().optional(),
+  })
+  .passthrough();
+
 const leadSchema = z.object({
   name: z.string().min(1),
   phone: z.string().min(9),
@@ -11,7 +32,7 @@ const leadSchema = z.object({
   preferredType: z.string().nullable().optional(),
   content: z.string().nullable().optional(),
   source: z.string().optional(),
-  extraInfo: z.any().optional(),
+  extraInfo: extraInfoSchema.nullable().optional(),
 });
 
 export async function POST(request: Request) {
@@ -37,7 +58,7 @@ export async function POST(request: Request) {
         preferredType: preferredType || null,
         content: content || null,
         source: source || 'UNKNOWN',
-        extraInfo: extraInfo || null,
+        extraInfo: extraInfo ? (extraInfo as any) : undefined,
       },
     });
 

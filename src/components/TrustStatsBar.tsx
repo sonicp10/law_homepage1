@@ -47,7 +47,7 @@ export default function TrustStatsBar() {
   if (stats.length === 0) return <div className="h-32 bg-[var(--primary)]"></div>;
 
   return (
-    <section className="bg-[var(--primary)] py-8 border-y border-white/10">
+    <section className="bg-[var(--primary)] py-8 md:py-10 border-t border-white/10 mb-0">
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0 items-center">
           {stats.map((stat, idx) => (

@@ -112,13 +112,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Trust Stats Bar (Replaced CaseTicker) */}
-      <TrustStatsBar />
-
-      {/* Advanced Request Section (Integrated Layout) */}
-      <RequestSection />
-
-      {/* About Section: Personal Rehabilitation */}
+      {/* 2. About 개인회생 */}
       <LandingPostSection 
         category="REHAB" 
         title="About 개인회생" 
@@ -126,7 +120,7 @@ export default function HomePage() {
         href="/rehab/posts"
       />
 
-      {/* About Section: Personal Bankruptcy */}
+      {/* 3. About 개인파산 */}
       <LandingPostSection 
         category="BANKRUPTCY" 
         title="About 개인파산" 
@@ -134,7 +128,7 @@ export default function HomePage() {
         href="/bankruptcy/posts"
       />
 
-      {/* Success Stories Section */}
+      {/* 4. 성공사례 */}
       <LandingPostSection 
         category="SUCCESS_STORY" 
         title="성공사례" 
@@ -142,6 +136,12 @@ export default function HomePage() {
         href="/s_story"
         limit={6}
       />
+
+      {/* 5~6. 실시간 상담신청 & 빠른 상담 신청 (입력 폼) */}
+      <RequestSection />
+
+      {/* 7. 군청색 실적 띠 (푸터 바로 위 배치 — PC·모바일 동일 적용) */}
+      <TrustStatsBar />
 
     </div>
   );

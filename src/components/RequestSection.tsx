@@ -104,7 +104,7 @@ export default function RequestSection() {
   const repeatedTickers = [...tickers, ...tickers, ...tickers];
 
   return (
-    <section id="Request" className="pt-24 pb-12 bg-white overflow-hidden">
+    <section id="Request" className="pt-20 md:pt-24 pb-16 md:pb-24 bg-white overflow-hidden scroll-mt-24">
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
           

@@ -9,6 +9,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const category = searchParams.get('category'); // 'REHAB' | 'BANKRUPTCY' | 'SUCCESS_STORY'
   const publishedParam = searchParams.get('published'); // '' | 'true' | 'false'
+  const publicView = searchParams.get('publicView') === 'true';
   const subType = searchParams.get('subType'); // '' | 'REHAB' | 'BANKRUPTCY'
   const search = searchParams.get('search') || '';
   const sort = searchParams.get('sort') || 'latest'; // 'latest' | 'popular'
@@ -76,13 +77,6 @@ export async function GET(request: Request) {
         ? allMatched.filter((p) => (subType === 'BANKRUPTCY' ? isBankruptcyCase(p) : !isBankruptcyCase(p)))
         : allMatched;
 
-    // 대표/필독 칼럼 판별 헬퍼 (DB isPinned 컬럼이 true이거나 태그·제목에 '필독', '대표', '고정' 포함 시 isPinned: true)
-    const checkIsPinned = (item: { title: string; tags: string | null; isPinned?: boolean }) => {
-      if (item.isPinned) return true;
-      const text = `${item.title} ${item.tags || ''}`;
-      return text.includes('필독') || text.includes('대표') || text.includes('고정');
-    };
-
     // 상황별 카테고리 필터 칩(Chip) 매칭 헬퍼
     const chipKeywordsMap: Record<string, string[]> = {
       '신청자격': ['신청자격', '자격', '조건', '요건', '대상'],
@@ -100,12 +94,14 @@ export async function GET(request: Request) {
       : subFilteredRaw;
 
     // 정렬:
-    // - 관리자가 아닌 일반 사용자 칼럼 목록 조회 시: isPinned(필독) 항목을 1순위로 상단 고정하고,
+    // - 오직 DB의 isPinned 컬럼이 true인 글만 필독(상단 고정)으로 취급 (제목/태그 키워드 자동 추정 제거)
+    // - 프론트엔드 공개 목록(publicView 또는 비관리자) 조회 시: isPinned(필독) 항목을 1순위로 상단 고정하고,
     //   sort === 'popular' 이면 조회수(viewCount desc -> createdAt desc), 기본('latest')이면 최신순(createdAt desc) 정렬
+    const shouldSortPinnedFirst = publicView || !isAdmin;
     const subFiltered = chipFiltered
-      .map((p) => ({ ...p, isPinned: checkIsPinned(p) }))
+      .map((p) => ({ ...p, isPinned: Boolean(p.isPinned) }))
       .sort((a, b) => {
-        if (!isAdmin) {
+        if (shouldSortPinnedFirst) {
           if (a.isPinned && !b.isPinned) return -1;
           if (!a.isPinned && b.isPinned) return 1;
         }
@@ -121,9 +117,9 @@ export async function GET(request: Request) {
     let totalDetailViews = subFiltered.reduce((acc, p) => acc + (p.viewCount || 0), 0);
     let posts: Array<(typeof subFiltered)[number] & { listExposureCount?: number }> = subFiltered.slice(skip, skip + limit);
 
-    // 관리자가 조회할 때는 해당 카테고리 목록 페이지(/s_story/rehab 등)의 누적 방문 조회수 및 게시글별 목록 노출수·Analytics 상세 조회수 동기화 수행
+    // 관리자 페이지에서 조회할 때는 해당 카테고리 목록 페이지(/s_story/rehab 등)의 누적 방문 조회수 및 게시글별 목록 노출수·Analytics 상세 조회수 동기화 수행
     let listPageViews: { rehabListViews: number; bankruptcyListViews: number; totalListViews: number; totalDetailViews: number } | undefined;
-    if (isAdmin) {
+    if (isAdmin && !publicView) {
       const targetPrefixes =
         category === 'SUCCESS_STORY'
           ? ['/s_story/rehab', '/s_story/bankruptcy', '/s_story', '/']
@@ -256,7 +252,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { title, content, excerpt, category, thumbnail, tags, author, readTime } = body;
+    const { title, content, excerpt, category, thumbnail, tags, author, readTime, isPinned } = body;
 
     if (!title || !content || !category) {
       return NextResponse.json({ error: '제목, 본문, 카테고리는 필수입니다.' }, { status: 400 });
@@ -276,6 +272,7 @@ export async function POST(request: Request) {
         author: author || '법무사 김형근',
         readTime: readTime || 5,
         published: true,
+        isPinned: Boolean(isPinned),
       },
     });
 

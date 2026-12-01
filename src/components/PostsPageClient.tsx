@@ -129,10 +129,12 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
         page: String(page),
         limit: '6',
         sort: sortBy,
+        published: 'true',
+        publicView: 'true',
         ...(search && { search }),
         ...(selectedChip && selectedChip !== '전체' && { chip: selectedChip }),
       });
-      const res = await fetch(`/api/posts?${params}`);
+      const res = await fetch(`/api/posts?${params}`, { cache: 'no-store' });
       const json = await res.json();
       setData(json);
     } catch (e) {
@@ -320,8 +322,8 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
                 {posts.map((post, idx) => {
                   const postHref = `${defaultCategory === 'REHAB' ? '/rehab' : '/bankruptcy'}/posts/${post.id}`;
                   const tagList = post.tags ? post.tags.split(',').map((t) => t.trim()).filter(Boolean) : [];
-                  // 1페이지 최상단 또는 isPinned 플래그가 있는 핵심 칼럼에 '필독' 배지 부여
-                  const isMustRead = Boolean(post.isPinned) || (page === 1 && idx === 0 && !search && selectedChip === '전체');
+                  // 관리자 페이지에서 '필독(상단고정)'으로 설정된 글(isPinned === true)에만 '필독' 배지 부여
+                  const isMustRead = Boolean(post.isPinned);
 
                   return (
                     <React.Fragment key={post.id}>

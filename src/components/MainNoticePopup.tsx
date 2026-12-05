@@ -4,16 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
-
-interface PopupNotice {
-  id: string;
-  category: string;
-  title: string;
-  content: string;
-  popupImageUrl: string | null;
-  thumbnailUrl: string | null;
-  linkUrl: string | null;
-}
+import { useNoticeChannels, PopupNotice } from './NoticeChannelsContext';
 
 const getTodayKey = () => {
   const now = new Date();
@@ -22,6 +13,7 @@ const getTodayKey = () => {
 
 export default function MainNoticePopup() {
   const pathname = usePathname();
+  const { popups: activePopups, loaded } = useNoticeChannels();
   const [popups, setPopups] = useState<PopupNotice[]>([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -29,35 +21,35 @@ export default function MainNoticePopup() {
 
   useEffect(() => {
     // 메인 화면('/') 진입 시에만 레이어 팝업 노출
-    if (pathname !== '/') {
+    if (pathname !== '/' || !loaded) {
+      setVisible(false);
+      return;
+    }
+
+    if (activePopups.length === 0) {
       setVisible(false);
       return;
     }
 
     const todayKey = getTodayKey();
-    fetch('/api/notices?mode=active_channels', { cache: 'no-store' })
-      .then((res) => res.json())
-      .then((data) => {
-        if (!Array.isArray(data.popups) || data.popups.length === 0) return;
+    // 오늘 하루 보지 않기(localStorage)로 숨긴 팝업 제외 후 전체 배열 로드
+    const filtered = activePopups.filter((p) => {
+      try {
+        const dismissedDate = localStorage.getItem(`notice_popup_hide_${p.id}`);
+        return dismissedDate !== todayKey;
+      } catch {
+        return true;
+      }
+    });
 
-        // 오늘 하루 보지 않기(localStorage)로 숨긴 팝업 제외 후 전체 배열 로드
-        const filtered = data.popups.filter((p: PopupNotice) => {
-          try {
-            const dismissedDate = localStorage.getItem(`notice_popup_hide_${p.id}`);
-            return dismissedDate !== todayKey;
-          } catch {
-            return true;
-          }
-        });
-
-        if (filtered.length > 0) {
-          setPopups(filtered);
-          setCurrentIdx(0);
-          setVisible(true);
-        }
-      })
-      .catch(() => {});
-  }, [pathname]);
+    if (filtered.length > 0) {
+      setPopups(filtered);
+      setCurrentIdx(0);
+      setVisible(true);
+    } else {
+      setVisible(false);
+    }
+  }, [pathname, activePopups, loaded]);
 
   if (!visible || popups.length === 0 || pathname !== '/') return null;
 

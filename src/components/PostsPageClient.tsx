@@ -134,7 +134,7 @@ export default function PostsPageClient({ defaultCategory }: { defaultCategory: 
         ...(search && { search }),
         ...(selectedChip && selectedChip !== '전체' && { chip: selectedChip }),
       });
-      const res = await fetch(`/api/posts?${params}`, { cache: 'no-store' });
+      const res = await fetch(`/api/posts?${params}`);
       const json = await res.json();
       setData(json);
     } catch (e) {

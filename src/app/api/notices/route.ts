@@ -55,15 +55,7 @@ export async function GET(request: Request) {
   const skip = (page - 1) * limit;
 
   try {
-    let isAdmin = false;
-    const cookieStore = await cookies();
-    const token = cookieStore.get('admin_session_v1')?.value;
-    if (token) {
-      const payload = await verifyToken(token);
-      if (payload) isAdmin = true;
-    }
-
-    // 1. 프론트엔드 최상단 띠배너 & 메인 팝업 활성 목록 조회
+    // 1. 프론트엔드 최상단 띠배너 & 메인 팝업 활성 목록 조회 (공개 전용 — cookies 미호출로 Vercel Edge CDN 캐싱 극대화)
     if (mode === 'active_channels') {
       const allPublished = await prisma.notice.findMany({
         where: {
@@ -79,11 +71,26 @@ export async function GET(request: Request) {
 
       return NextResponse.json(
         { topBanners, popups },
-        { headers: { 'Cache-Control': 'no-store' } }
+        {
+          headers: {
+            'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+          },
+        }
       );
     }
 
     // 2. 게시판 / 관리자 목록 조회
+    const isPublicBoard = mode === 'public_board';
+    let isAdmin = false;
+    if (!isPublicBoard) {
+      const cookieStore = await cookies();
+      const token = cookieStore.get('admin_session_v1')?.value;
+      if (token) {
+        const payload = await verifyToken(token);
+        if (payload) isAdmin = true;
+      }
+    }
+
     const where: any = {};
     if (category && category !== 'ALL' && category !== '전체') {
       where.category = category;
@@ -94,7 +101,7 @@ export async function GET(request: Request) {
         { content: { contains: search, mode: 'insensitive' } },
       ];
     }
-    if (!isAdmin || mode === 'public_board') {
+    if (!isAdmin || isPublicBoard) {
       where.isPublished = true;
       where.showInBoard = true;
     }
@@ -109,7 +116,7 @@ export async function GET(request: Request) {
       displayStatus: computeNoticeStatus(item),
     }));
 
-    const filtered = (!isAdmin || mode === 'public_board')
+    const filtered = (!isAdmin || isPublicBoard)
       ? enriched.filter((item) => item.displayStatus === 'ACTIVE')
       : statusFilter
       ? enriched.filter((item) => item.displayStatus === statusFilter)
@@ -125,7 +132,14 @@ export async function GET(request: Request) {
         totalPages: Math.max(1, Math.ceil(totalCount / limit)),
         currentPage: page,
       },
-      { headers: { 'Cache-Control': 'no-store' } }
+      {
+        headers: {
+          'Cache-Control':
+            isPublicBoard || !isAdmin
+              ? 'public, s-maxage=60, stale-while-revalidate=300'
+              : 'no-store',
+        },
+      }
     );
   } catch (error) {
     console.error('Notices GET Error:', error);

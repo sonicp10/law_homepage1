@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import LiveVisitorsCard from '@/components/admin/LiveVisitorsCard';
 
 interface StatsData {
   posts: { total: number; rehab: number; bankruptcy: number; successStory?: number };
@@ -487,6 +488,9 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {/* 실시간 홈페이지 접속자 관제 카드 (Supabase Realtime Presence — DB 쓰기 0건) */}
+      <LiveVisitorsCard />
 
       {/* 오늘(Today) 실시간 접수 펄스 바 */}
       {stats && (

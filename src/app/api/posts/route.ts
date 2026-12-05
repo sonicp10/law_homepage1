@@ -18,16 +18,19 @@ export async function GET(request: Request) {
   const limit = parseInt(searchParams.get('limit') || '6');
   const skip = (page - 1) * limit;
   try {
+    // publicView=true 요청은 공개 방문자 전용이므로 cookies()를 읽지 않아 Vercel Edge CDN 캐시가 정상 작동함
     let isAdmin = false;
-    const cookieStore = await cookies();
-    const token = cookieStore.get('admin_session_v1')?.value;
-    if (token) {
-      const payload = await verifyToken(token);
-      if (payload) isAdmin = true;
+    if (!publicView) {
+      const cookieStore = await cookies();
+      const token = cookieStore.get('admin_session_v1')?.value;
+      if (token) {
+        const payload = await verifyToken(token);
+        if (payload) isAdmin = true;
+      }
     }
 
     const where: any = {};
-    if (!isAdmin) {
+    if (publicView || !isAdmin) {
       where.published = true;
     } else if (publishedParam === 'true') {
       where.published = true;
@@ -43,23 +46,63 @@ export async function GET(request: Request) {
       ];
     }
 
+    const postSelect = {
+      id: true,
+      title: true,
+      excerpt: true,
+      thumbnail: true,
+      category: true,
+      tags: true,
+      author: true,
+      readTime: true,
+      viewCount: true,
+      published: true,
+      isPinned: true,
+      createdAt: true,
+    } as const;
+
+    const needsMemoryFilter =
+      (category === 'SUCCESS_STORY' && (subType === 'REHAB' || subType === 'BANKRUPTCY')) ||
+      Boolean(chip && chip !== '전체');
+
+    // [Fast-Path] 공개 목록 조회이면서 특수 메모리 필터(칩/성공사례 세부유형)가 없는 경우:
+    // 전체 글을 불러오지 않고 Prisma DB 레벨에서 orderBy + skip + take로 초경량 조회 + Vercel Edge CDN 캐싱
+    if ((publicView || !isAdmin) && !needsMemoryFilter) {
+      const orderBy =
+        sort === 'popular'
+          ? [{ isPinned: 'desc' as const }, { viewCount: 'desc' as const }, { createdAt: 'desc' as const }]
+          : [{ isPinned: 'desc' as const }, { createdAt: 'desc' as const }];
+
+      const [totalCount, posts] = await Promise.all([
+        prisma.post.count({ where }),
+        prisma.post.findMany({
+          where,
+          orderBy,
+          skip,
+          take: limit,
+          select: postSelect,
+        }),
+      ]);
+
+      return NextResponse.json(
+        {
+          posts,
+          totalCount,
+          totalPages: Math.ceil(totalCount / limit),
+          currentPage: page,
+        },
+        {
+          headers: {
+            'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+          },
+        }
+      );
+    }
+
     const allMatched = await prisma.post.findMany({
       where,
       orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        title: true,
-        excerpt: true,
-        thumbnail: true,
-        category: true,
-        tags: true,
-        author: true,
-        readTime: true,
-        viewCount: true,
-        published: true,
-        isPinned: true,
-        createdAt: true,
-      },
+      select: postSelect,
     });
 
     const isBankruptcyCase = (item: { title: string; tags: string | null }) => {
@@ -228,14 +271,24 @@ export async function GET(request: Request) {
       }
     }
 
-    return NextResponse.json({
-      posts,
-      totalCount,
-      totalDetailViews,
-      totalPages: Math.ceil(totalCount / limit),
-      currentPage: page,
-      ...(listPageViews && { listPageViews }),
-    });
+    return NextResponse.json(
+      {
+        posts,
+        totalCount,
+        totalDetailViews,
+        totalPages: Math.ceil(totalCount / limit),
+        currentPage: page,
+        ...(listPageViews && { listPageViews }),
+      },
+      {
+        headers: {
+          'Cache-Control':
+            publicView || !isAdmin
+              ? 'public, s-maxage=60, stale-while-revalidate=300'
+              : 'no-store',
+        },
+      }
+    );
   } catch (error) {
     console.error('Posts GET Error:', error);
     return NextResponse.json({ error: '글 목록을 불러오는데 실패했습니다.' }, { status: 500 });

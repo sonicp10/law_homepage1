@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import prisma from '@/lib/prisma';
 import * as z from 'zod';
 import { sendAdminNotification } from '@/lib/mailer';
@@ -64,14 +64,20 @@ export async function POST(request: Request) {
 
     console.log('API LEAD CREATED SUCCESS:', lead.id);
 
-    // 관리자 이메일 알림 (서버리스 환경에서 메일 유실/지연 방지를 위해 await로 대기)
-    await sendAdminNotification({
-      type: 'DIAGNOSIS',
-      name,
-      phone,
-      debtAmount: debtAmount || undefined,
-      content: content || undefined,
-      source: source || undefined,
+    // 관리자 이메일 알림: Next.js 16 after()로 사용자 응답을 지연시키지 않고 Vercel 서버리스 백그라운드에서 안전하게 완료
+    after(async () => {
+      try {
+        await sendAdminNotification({
+          type: 'DIAGNOSIS',
+          name,
+          phone,
+          debtAmount: debtAmount || undefined,
+          content: content || undefined,
+          source: source || undefined,
+        });
+      } catch (mailError) {
+        console.error('[Lead Mailer after() Error]:', mailError);
+      }
     });
 
     return NextResponse.json({ success: true, lead });

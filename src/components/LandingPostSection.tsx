@@ -28,7 +28,7 @@ export default function LandingPostSection({ category, title, subtitle, href, li
   useEffect(() => {
     async function fetchPosts() {
       try {
-        const res = await fetch(`/api/posts?category=${category}&limit=${limit}`);
+        const res = await fetch(`/api/posts?category=${category}&limit=${limit}&published=true&publicView=true`);
         const data = await res.json();
         setPosts(data.posts || []);
       } catch (error) {

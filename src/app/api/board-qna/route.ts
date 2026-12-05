@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import prisma from '@/lib/prisma';
 import { sendAdminNotification } from '@/lib/mailer';
 import { requireAdminAuth } from '@/lib/auth';
@@ -134,13 +134,19 @@ export async function POST(request: Request) {
       },
     });
 
-    // 관리자 이메일 알림 (서버리스 환경에서 메일 유실 방지를 위해 await로 대기)
-    await sendAdminNotification({
-      type: 'BOARD_QNA',
-      name: author,
-      phone,
-      title: title || undefined,
-      content: content || undefined,
+    // 관리자 이메일 알림: Next.js 16 after()로 즉시 응답 후 서버리스 백그라운드에서 안전하게 발송
+    after(async () => {
+      try {
+        await sendAdminNotification({
+          type: 'BOARD_QNA',
+          name: author,
+          phone,
+          title: title || undefined,
+          content: content || undefined,
+        });
+      } catch (mailError) {
+        console.error('[BoardQna Mailer after() Error]:', mailError);
+      }
     });
 
     return NextResponse.json({ success: true, question: newQuestion });

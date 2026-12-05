@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import prisma from '@/lib/prisma';
 import { z } from 'zod';
 import { sendAdminNotification } from '@/lib/mailer';
@@ -44,13 +44,19 @@ export async function POST(request: Request) {
       },
     });
 
-    // 관리자 이메일 알림 (서버리스 환경에서 메일 유실/지연 방지를 위해 await로 대기)
-    await sendAdminNotification({
-      type: 'CONSULTATION',
-      name,
-      phone,
-      subType: type,
-      content: content || undefined,
+    // 관리자 이메일 알림: Next.js 16 after()로 즉시 응답 후 서버리스 백그라운드에서 안전하게 발송
+    after(async () => {
+      try {
+        await sendAdminNotification({
+          type: 'CONSULTATION',
+          name,
+          phone,
+          subType: type,
+          content: content || undefined,
+        });
+      } catch (mailError) {
+        console.error('[Consultation Mailer after() Error]:', mailError);
+      }
     });
 
     return NextResponse.json({ success: true, consultation: newConsultation });

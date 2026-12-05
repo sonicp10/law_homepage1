@@ -2,39 +2,23 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { X, ChevronRight, Megaphone } from 'lucide-react';
-
-interface TopBannerNotice {
-  id: string;
-  category: string;
-  title: string;
-  linkUrl: string | null;
-}
+import { useNoticeChannels } from './NoticeChannelsContext';
 
 export default function TopNoticeBar() {
-  const pathname = usePathname();
-  const [banners, setBanners] = useState<TopBannerNotice[]>([]);
+  const { topBanners: banners } = useNoticeChannels();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [dismissedKey, setDismissedKey] = useState<string>('');
 
-  // 페이지 이동 시 또는 마운트 시 최신 활성 상단 배너 목록을 조회하고,
   // 닫기 상태는 '현재 활성 배너 ID 조합(comboKey)' 기준으로 비교하여 새 배너가 켜지면 즉시 다시 노출되도록 처리
   useEffect(() => {
-    fetch('/api/notices?mode=active_channels', { cache: 'no-store' })
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data.topBanners)) {
-          setBanners(data.topBanners);
-          setCurrentIndex((prev) => (data.topBanners.length > 0 ? prev % data.topBanners.length : 0));
-          if (typeof window !== 'undefined') {
-            const savedKey = sessionStorage.getItem('top_notice_closed_combo') || '';
-            setDismissedKey(savedKey);
-          }
-        }
-      })
-      .catch(() => {});
-  }, [pathname]);
+    if (banners.length === 0) return;
+    setCurrentIndex((prev) => (banners.length > 0 ? prev % banners.length : 0));
+    if (typeof window !== 'undefined') {
+      const savedKey = sessionStorage.getItem('top_notice_closed_combo') || '';
+      setDismissedKey(savedKey);
+    }
+  }, [banners]);
 
   // 다수 띠배너(2건 이상)가 활성화된 경우 4초 간격으로 부드럽게 다음 공지로 롤링
   useEffect(() => {

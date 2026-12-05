@@ -1,5 +1,6 @@
 import PublicLayoutWrapper from "@/components/PublicLayoutWrapper";
 import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
+import RealtimePresenceTracker from "@/components/analytics/RealtimePresenceTracker";
 import KakaoPixel from "@/components/analytics/KakaoPixel";
 import GoogleAdsTag from "@/components/analytics/GoogleAdsTag";
 import "./globals.css";
@@ -27,6 +28,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased font-outfit">
         <AnalyticsTracker />
+        <RealtimePresenceTracker />
         <KakaoPixel />
         <PublicLayoutWrapper>
           {children}

@@ -2,6 +2,6 @@
   "version": "1.0",
   "status": "Success",
   "phase": "Act",
-  "task": "About 개인회생·개인파산 '필독' 배지 DB isPinned 엄격 연동 및 publicView 상단 고정 정렬 동기화",
-  "remarks": "PostsPageClient 1페이지 첫 글 강제 필독 폴백 제거, /api/posts 키워드 기반 필독 오판(checkIsPinned) 제거, publicView=true 및 no-store 기반 관리자·방문자 화면 100% 일치 처리 완료 (2026-12-01)"
+  "task": "실무 상담일지 A4 인쇄 개편, 1분 자가진단 DB 자동 연동, About 우선 네비게이션 및 메인 랜딩 섹션 순서 최종 조정",
+  "remarks": "ConsultationPrintSheet 1~8번 실무 상담일지 전면 개편(fbf6f3e), 1분 자가진단 3단계 확장 및 관리자 모달·인쇄 자동 연동(190eb8f), 개인회생/개인파산 About 우선 노출(69dbfcf), 메인 군청색 실적 띠 푸터 바로 위 배치(60a669f) 완료 및 bkit 동기화"
 }

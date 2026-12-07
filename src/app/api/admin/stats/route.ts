@@ -3,9 +3,9 @@ import prisma from '@/lib/prisma';
 import { requireAdminAuth } from '@/lib/auth';
 import { isBot, deduplicateRapidLogs } from '@/app/api/admin/analytics/stats/route';
 
-// 5초 인메모리 캐시: 대시보드 진입/새로고침 시 불필요한 연속 DB 풀스캔 방지 및 즉각 응답
+// 15초 인메모리 캐시: 대시보드 진입/새로고침 시 불필요한 연속 DB 풀스캔 방지 및 무료 티어 리소스 절감
 let cachedStatsData: { data: any; timestamp: number } | null = null;
-const CACHE_TTL_MS = 5000;
+const CACHE_TTL_MS = 15000;
 
 // GET /api/admin/stats - 대시보드 통계
 export async function GET(request: Request) {
@@ -47,7 +47,7 @@ export async function GET(request: Request) {
 
     const adminVisitFilter = {
       path: { not: { startsWith: '/admin' } },
-      ...(excludedIps.length > 0 ? { ip: { notIn: excludedIps } } : {}),
+      OR: [{ ip: null }, { ip: { notIn: excludedIps } }],
     };
 
     // 쿼리 압축: groupBy를 활용하여 DB 커넥션 왕복 횟수를 18회에서 핵심 파이프라인으로 대폭 축소

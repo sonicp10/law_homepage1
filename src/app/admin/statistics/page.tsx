@@ -31,27 +31,65 @@ export default function StatisticsPage() {
   const [data, setData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [errorType, setErrorType] = useState<'AUTH' | 'SERVER' | ''>('');
+  const [retryCount, setRetryCount] = useState(0);
 
-  const fetchStats = async () => {
+  const fetchStats = async (force = false) => {
     setIsLoading(true);
     setError('');
-    try {
-      let url = `/api/admin/analytics/stats?period=${period}`;
-      if (period === 'custom') {
-        url = `/api/admin/analytics/stats?start=${startDate}&end=${endDate}`;
-      }
-      const res = await fetch(url);
-      const result = await res.json();
-      if (res.ok) {
-        setData(result);
-      } else {
-        setError(result.error || '통계 데이터를 불러오는데 실패했습니다.');
-      }
-    } catch (err) {
-      setError('서버와 통신 중 오류가 발생했습니다.');
-    } finally {
-      setIsLoading(false);
+    setErrorType('');
+    setRetryCount(0);
+
+    let url = `/api/admin/analytics/stats?period=${period}`;
+    if (period === 'custom') {
+      url = `/api/admin/analytics/stats?start=${startDate}&end=${endDate}`;
     }
+    if (force) {
+      url += '&force=true';
+    }
+
+    const maxRetries = 2;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        const result = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          setData(result);
+          setError('');
+          setErrorType('');
+          setIsLoading(false);
+          return;
+        }
+
+        // 401 / 403 인증 오류는 재시도하지 않고 즉시 세션 만료 안내
+        if (res.status === 401 || res.status === 403) {
+          setError(result.error || '관리자 세션이 만료되었습니다. 다시 로그인해 주세요.');
+          setErrorType('AUTH');
+          setIsLoading(false);
+          return;
+        }
+
+        // 5xx 일시 지연은 지수 백오프(1초 -> 2초)로 자동 재시도
+        if (attempt < maxRetries) {
+          setRetryCount(attempt + 1);
+          await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
+          continue;
+        }
+
+        setError(result.error || '일시적인 DB 조회 지연으로 통계 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        setErrorType('SERVER');
+      } catch {
+        if (attempt < maxRetries) {
+          setRetryCount(attempt + 1);
+          await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
+          continue;
+        }
+        setError('서버와 통신 중 네트워크 오류가 발생했습니다. 연결 상태를 확인 후 다시 시도해 주세요.');
+        setErrorType('SERVER');
+      }
+    }
+    setIsLoading(false);
   };
 
   useEffect(() => {
@@ -189,19 +227,38 @@ export default function StatisticsPage() {
           )}
 
           <button 
-            onClick={fetchStats}
+            onClick={() => fetchStats(true)}
             className="p-3 bg-white text-[#A67C52] border border-[var(--border)] rounded-2xl hover:bg-gray-50 transition-colors shadow-sm"
-            title="새로고침"
+            title="캐시 무시하고 즉시 새로고침"
           >
             <RefreshCcw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
 
+      {data?.partialWarning && !error && (
+        <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2">
+          <span>⚠️ {data.partialWarning}</span>
+          <button onClick={() => fetchStats(true)} className="underline text-xs font-bold shrink-0">전체 재조회</button>
+        </div>
+      )}
+
       {error && (
-        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-600 text-sm font-bold flex items-center justify-between">
-          <span>{error}</span>
-          <button onClick={fetchStats} className="underline text-xs">다시 시도</button>
+        <div className={`p-4 rounded-2xl border text-sm font-bold flex items-center justify-between gap-3 ${
+          errorType === 'AUTH'
+            ? 'bg-amber-50 border-amber-200 text-amber-800'
+            : 'bg-red-50 border-red-200 text-red-600'
+        }`}>
+          <span>
+            {errorType === 'AUTH' ? '🔒 ' : '⚠️ '}
+            {error}
+            {retryCount > 0 && errorType === 'SERVER' ? ` (자동 재시도 ${retryCount}회 완료)` : ''}
+          </span>
+          {errorType === 'AUTH' ? (
+            <button onClick={() => window.location.reload()} className="underline text-xs shrink-0">로그인 화면으로</button>
+          ) : (
+            <button onClick={() => fetchStats(true)} className="underline text-xs shrink-0">다시 시도</button>
+          )}
         </div>
       )}
 

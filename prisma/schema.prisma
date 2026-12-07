@@ -36,6 +36,9 @@ model Lead {
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
   location      String?
+
+  @@index([createdAt])
+  @@index([status, createdAt])
 }
 
 model CaseStatus {
@@ -62,6 +65,9 @@ model Consultation {
   status    String    @default("PENDING")
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+
+  @@index([createdAt])
+  @@index([status, createdAt])
 }
 
 model BoardQna {
@@ -79,6 +85,9 @@ model BoardQna {
   replyContent String?
   adminMemo    String?
   updatedAt    DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([status, createdAt])
 }
 
 model Post {
@@ -123,6 +132,7 @@ model Analytics {
 
   @@index([createdAt])
   @@index([path, createdAt])
+  @@index([ip, createdAt])
 }
 
 model Notice {

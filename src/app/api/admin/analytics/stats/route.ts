@@ -269,11 +269,16 @@ function parseDetailedDevice(userAgent: string | null): { type: 'MOBILE' | 'DESK
   return { type: 'OTHER', name: '기타 기기', icon: '🌐' };
 }
 
+// 기간·관리자IP별 30초 인메모리 캐시 (무료 티어 DB 반복 스캔 및 다기간 조회 지연 방지)
+const statsMemoryCache = new Map<string, { payload: any; expiresAt: number }>();
+const STATS_CACHE_TTL_MS = 30 * 1000;
+const MAX_ANALYTICS_SCAN_ROWS = 15000;
+
 export async function GET(request: Request) {
   // 관리자 권한 확인
   const session = await requireAdminAuth(request);
   if (!session) {
-    return NextResponse.json({ error: '관리자 권한이 필요합니다.' }, { status: 401 });
+    return NextResponse.json({ error: '관리자 세션이 만료되었거나 권한이 없습니다. 다시 로그인해 주세요.' }, { status: 401 });
   }
 
   try {
@@ -281,12 +286,24 @@ export async function GET(request: Request) {
     const period = searchParams.get('period') || 'month';
     const startParam = searchParams.get('start');
     const endParam = searchParams.get('end');
+    const forceRefresh = searchParams.get('force') === 'true';
 
     // 현재 접속한 관리자의 IP 추출
     const rawIp = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '';
     const currentAdminIp = rawIp.split(',')[0].trim();
 
-    // 관리자 테스트 유입 제외 필터 (관리자 경로 + 관리자 IP)
+    const cacheKey = `${period}|${startParam || ''}|${endParam || ''}|${currentAdminIp}`;
+    const cached = statsMemoryCache.get(cacheKey);
+    if (!forceRefresh && cached && cached.expiresAt > Date.now()) {
+      return NextResponse.json(cached.payload, {
+        headers: {
+          'Cache-Control': 'private, max-age=15, stale-while-revalidate=45',
+          'X-Cache': 'HIT',
+        },
+      });
+    }
+
+    // 관리자 테스트 유입 제외 필터 (관리자 경로 + 관리자 IP, SQL NULL IP 누락 방지 위해 OR 조건 적용)
     const excludedIps = ['127.0.0.1', '::1'];
     if (currentAdminIp) {
       excludedIps.push(currentAdminIp);
@@ -294,7 +311,7 @@ export async function GET(request: Request) {
 
     const adminFilter = {
       path: { not: { startsWith: '/admin' } },
-      ...(excludedIps.length > 0 ? { ip: { notIn: excludedIps } } : {}),
+      OR: [{ ip: null }, { ip: { notIn: excludedIps } }],
     };
 
     let startDate: Date;
@@ -355,29 +372,47 @@ export async function GET(request: Request) {
     const prevStartDate = new Date(startDate.getTime() - duration - 1000);
     const prevEndDate = new Date(startDate.getTime() - 1);
 
-    // 1-2. 현재 기간 및 이전 기간 데이터 집계 (단일 병렬 쿼리로 DB 부하 최소화)
-    const [currentRawLogs, prevRawLogs, currentLeads, currentConsultations, qnaCount, prevLeadC, prevConsultC, prevQnaC] = await Promise.all([
+    // 1-2. 현재 기간 및 이전 기간 데이터 집계 (Promise.allSettled로 개별 쿼리 장애 격리 + 안전 상한 적용)
+    const settled = await Promise.allSettled([
       prisma.analytics.findMany({
         where: { ...adminFilter, createdAt: { gte: startDate, lte: endDate } },
         select: { id: true, createdAt: true, ip: true, path: true, referrer: true, userAgent: true },
+        orderBy: { createdAt: 'desc' },
+        take: MAX_ANALYTICS_SCAN_ROWS,
       }),
       prisma.analytics.findMany({
         where: { ...adminFilter, createdAt: { gte: prevStartDate, lte: prevEndDate } },
         select: { id: true, createdAt: true, ip: true, path: true, userAgent: true },
+        orderBy: { createdAt: 'desc' },
+        take: MAX_ANALYTICS_SCAN_ROWS,
       }),
-      prisma.lead.findMany({ 
+      prisma.lead.findMany({
         where: { createdAt: { gte: startDate, lte: endDate } },
-        select: { debtAmount: true, preferredType: true, location: true, extraInfo: true, source: true } 
+        select: { debtAmount: true, preferredType: true, location: true, extraInfo: true, source: true },
       }),
-      prisma.consultation.findMany({ 
+      prisma.consultation.findMany({
         where: { createdAt: { gte: startDate, lte: endDate } },
-        select: { category: true, type: true, location: true } 
+        select: { category: true, type: true, location: true },
       }),
       prisma.boardQna.count({ where: { createdAt: { gte: startDate, lte: endDate } } }),
       prisma.lead.count({ where: { createdAt: { gte: prevStartDate, lte: prevEndDate } } }),
       prisma.consultation.count({ where: { createdAt: { gte: prevStartDate, lte: prevEndDate } } }),
       prisma.boardQna.count({ where: { createdAt: { gte: prevStartDate, lte: prevEndDate } } }),
     ]);
+
+    const failedQueries = settled.filter((r) => r.status === 'rejected').length;
+    if (failedQueries === settled.length) {
+      throw new Error('All analytics queries failed');
+    }
+
+    const currentRawLogs = settled[0].status === 'fulfilled' ? settled[0].value : [];
+    const prevRawLogs = settled[1].status === 'fulfilled' ? settled[1].value : [];
+    const currentLeads = settled[2].status === 'fulfilled' ? settled[2].value : [];
+    const currentConsultations = settled[3].status === 'fulfilled' ? settled[3].value : [];
+    const qnaCount = settled[4].status === 'fulfilled' ? settled[4].value : 0;
+    const prevLeadC = settled[5].status === 'fulfilled' ? settled[5].value : 0;
+    const prevConsultC = settled[6].status === 'fulfilled' ? settled[6].value : 0;
+    const prevQnaC = settled[7].status === 'fulfilled' ? settled[7].value : 0;
 
     // 1-3. 봇/크롤러 및 5분 이내 연속 새로고침 허수 트래픽 필터링 (순수 사람 의뢰인 데이터만 정제)
     const humanCurrentLogs = currentRawLogs.filter(r => !isBot(r.userAgent, r.ip, r.path));
@@ -636,7 +671,7 @@ export async function GET(request: Request) {
       { name: '게시판 1:1 상담 문의', count: qnaCount, percentage: totalLeads > 0 ? Number(((qnaCount / totalLeads) * 100).toFixed(1)) : 0, color: '#10B981' },
     ];
 
-    return NextResponse.json({
+    const responsePayload = {
       summary: {
         totalViews,
         uniqueVisitors,
@@ -664,6 +699,28 @@ export async function GET(request: Request) {
       adminName: session.name || '대표 관리자',
       currentAdminIp: currentAdminIp || '확인됨',
       excludedAdminIps: excludedIps,
+      ...(failedQueries > 0 && {
+        partialWarning: `일부 보조 집계(${failedQueries}건)가 지연되어 핵심 지표만 우선 표시되었습니다.`,
+      }),
+    };
+
+    // 일부 실패가 없을 때만 30초 캐시 저장 (캐시 키 최대 20개 유지)
+    if (failedQueries === 0) {
+      if (statsMemoryCache.size >= 20) {
+        const firstKey = statsMemoryCache.keys().next().value;
+        if (firstKey) statsMemoryCache.delete(firstKey);
+      }
+      statsMemoryCache.set(cacheKey, {
+        payload: responsePayload,
+        expiresAt: Date.now() + STATS_CACHE_TTL_MS,
+      });
+    }
+
+    return NextResponse.json(responsePayload, {
+      headers: {
+        'Cache-Control': 'private, max-age=15, stale-while-revalidate=45',
+        'X-Cache': 'MISS',
+      },
     });
   } catch (error) {
     console.error('Failed to fetch analytics stats:', error);

@@ -145,7 +145,11 @@ export default function AdminLeadsPage() {
 
   useEffect(() => { 
     fetchData(); 
-    const interval = setInterval(() => fetchData(true), 10000);
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        fetchData(true);
+      }
+    }, 30000);
     return () => clearInterval(interval);
   }, [statusFilter, page]);
 

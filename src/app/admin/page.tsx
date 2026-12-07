@@ -197,7 +197,11 @@ export default function AdminDashboard() {
       fetchStats(false);
     }
     
-    const interval = setInterval(() => fetchStats(true), 10000);
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        fetchStats(true);
+      }
+    }, 30000);
     return () => clearInterval(interval);
   }, []);
 

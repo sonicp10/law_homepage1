@@ -3,12 +3,13 @@ import { Pool } from 'pg'
 import { PrismaPg } from '@prisma/adapter-pg'
 
 const prismaClientSingleton = () => {
-  // Connection Pool 설정 최적화
+  // Connection Pool 설정 최적화 (Supabase Transaction Pooler 6543 환경)
+  // 관리자 통계(8~13개 병렬 쿼리) 조회 시 2초 타임아웃 연쇄 실패를 방지하기 위해 max: 5, timeout: 10초로 안전 확보
   const pool = new Pool({ 
     connectionString: process.env.DATABASE_URL,
-    max: 2, // Vercel 서버리스 환경이므로 각 인스턴스당 연결을 최소화 (기본값은 10)
-    idleTimeoutMillis: 30000, // 유휴 연결은 30초 후 종료
-    connectionTimeoutMillis: 2000, // 연결 시도 타임아웃 2초
+    max: 5,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000,
   })
   
   const adapter = new PrismaPg(pool)

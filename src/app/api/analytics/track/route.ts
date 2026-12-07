@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import prisma from '@/lib/prisma';
 import { z } from 'zod';
 import { cookies } from 'next/headers';
@@ -91,6 +91,29 @@ export async function POST(request: Request) {
         ip: clientIp !== 'unknown' ? clientIp : null,
       },
     });
+
+    // 성공사례/칼럼 상세 페이지 방문 시 Post.viewCount와의 데이터 파이프라인 동기화 (after() 비동기 처리로 응답 지연 0)
+    const detailMatch = cleanPath.match(/^\/(?:s_story\/(?:rehab|bankruptcy)|(?:rehab|bankruptcy)\/posts)\/([^/?#]+)$/);
+    if (detailMatch && detailMatch[1]) {
+      const postId = detailMatch[1];
+      after(async () => {
+        try {
+          // 해당 게시글의 유효 방문 로그 수와 현재 Post.viewCount를 비교해 최소 실방문 수 이상으로 동기화
+          const [postRecord, loggedCount] = await Promise.all([
+            prisma.post.findUnique({ where: { id: postId }, select: { id: true, viewCount: true } }),
+            prisma.analytics.count({ where: { path: { startsWith: cleanPath } } }),
+          ]);
+          if (postRecord && loggedCount > postRecord.viewCount) {
+            await prisma.post.update({
+              where: { id: postId },
+              data: { viewCount: loggedCount },
+            });
+          }
+        } catch (syncErr) {
+          console.error('[Analytics -> Post.viewCount sync error]:', syncErr);
+        }
+      });
+    }
 
     return NextResponse.json({ success: true });
   } catch (error: any) {

@@ -184,6 +184,8 @@ export async function GET(request: Request) {
             OR: orConditions,
           },
           select: { id: true, ip: true, path: true, userAgent: true, createdAt: true },
+          orderBy: { createdAt: 'desc' },
+          take: 5000,
         });
         const cleanLogs = deduplicateRapidLogs(
           rawLogs.filter(r => !isBot(r.userAgent, r.ip, r.path))

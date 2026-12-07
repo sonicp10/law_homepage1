@@ -2,6 +2,6 @@
   "version": "1.0",
   "status": "Success",
   "phase": "Act",
-  "task": "무료 플랜 유지 3대 성능 최적화(CDN 캐시·after() 비동기 메일·DB 복합 인덱스) 및 관리자 실시간 접속자 관제(Supabase Realtime Presence) 구축",
-  "remarks": "NoticeChannelsProvider 중복 호출 제거, /api/posts·/api/notices CDN 캐시 및 DB 레벨 페이징, leads/consultations/board-qna after() 비동기 메일 전환, Post·Notice·Analytics 6개 복합 인덱스 운영 DB 반영, LiveVisitorsCard 실시간 접속자 관제 구현 및 프로덕션 빌드 검증 완료 (2026-12-05)"
+  "task": "메인 히어로 섹션 헤드라인·3개 안내 카드 문구 교체 및 PC·모바일 반응형 타이포그래피 최적화",
+  "remarks": "src/app/page.tsx 1번 헤드라인 4줄 및 2번 3개 카드 원문 교체, src/app/globals.css 모바일 카드 flex-start·break-keep·여백 최적화, npx tsc --noEmit 및 npm run build 검증 완료 (2026-12-07)"
 }

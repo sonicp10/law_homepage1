@@ -26,49 +26,52 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 md:px-6 w-full text-center lg:text-left grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center relative z-10">
           <div className="animate-slide-up lg:col-span-8">
             
-            <h1 className="font-black text-[var(--primary)] mb-6 md:mb-8 tracking-tight leading-none drop-shadow-sm">
-              <span className="inline-block text-5xl md:text-8xl lg:text-[7rem] italic transform rotate-3 origin-left mb-4 text-[var(--primary)]">
-                &ldquo;숨&rdquo;
+            <h1 className="font-black text-[var(--primary)] mb-5 md:mb-7 tracking-tight leading-none drop-shadow-sm">
+              <span className="inline-block text-5xl sm:text-6xl md:text-7xl lg:text-[6.5rem] italic transform rotate-3 origin-left mb-3 md:mb-4 text-[var(--primary)]">
+                &apos;숨&apos;
               </span>
-              <div className="text-xl md:text-4xl lg:text-[3rem] font-bold leading-[1.4] md:leading-[1.3] text-[var(--primary)]/90" style={{wordBreak: 'keep-all', overflowWrap: 'break-word'}}>
-                <span className="block">막히는 <span className="text-[#A67C52]">무거운 빚</span>의 굴레,</span>
-                <span className="block">법무사 김형근 사무소가</span>
-                <span className="block">끊어 드리겠습니다.</span>
+              <div
+                className="text-[19px] min-[400px]:text-[22px] sm:text-3xl md:text-4xl lg:text-[2.65rem] xl:text-[2.95rem] font-bold leading-[1.4] md:leading-[1.3] text-[var(--primary)]/90 break-keep"
+                style={{ wordBreak: 'keep-all', overflowWrap: 'break-word' }}
+              >
+                <span className="block">막히는 <span className="text-[#A67C52]">빚의 굴레,</span></span>
+                <span className="block"><span className="text-[#A67C52]">All About 회생파산</span>에서,</span>
+                <span className="block">편안하게 진단부터 마무리까지...</span>
               </div>
             </h1>
 
-            {/* 데스크톱(PC) & 모바일 공통 3줄 핵심 안심 포인트 배너 */}
-            <div className="desktop-only-hero-cards mb-8 md:mb-10 flex flex-col gap-3 sm:gap-3.5 max-w-2xl mx-auto lg:mx-0 px-2 sm:px-0">
-              <div className="flex items-center gap-3.5 sm:gap-4 px-5 sm:px-6 py-3.5 sm:py-4 bg-white/95 backdrop-blur-md rounded-2xl border-2 border-[#A67C52]/30 shadow-lg shadow-[var(--primary)]/5 hover:border-[#A67C52] transition-all text-left">
-                <span className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#A67C52] text-white flex items-center justify-center shadow-md">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 sm:w-5.5 sm:h-5.5">
+            {/* 데스크톱(PC) 3줄 핵심 안심 포인트 카드 */}
+            <div className="desktop-only-hero-cards mb-7 md:mb-9 flex flex-col gap-3 max-w-2xl lg:max-w-[700px] mx-auto lg:mx-0 px-2 sm:px-0">
+              <div className="flex items-start sm:items-center gap-3.5 px-5 py-3.5 min-h-[56px] bg-white/95 backdrop-blur-md rounded-2xl border-2 border-[#A67C52]/30 shadow-lg shadow-[var(--primary)]/5 hover:border-[#A67C52] transition-all text-left">
+                <span className="shrink-0 mt-0.5 sm:mt-0 w-8 h-8 rounded-xl bg-[#A67C52] text-white flex items-center justify-center shadow-md">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
                     <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                   </svg>
                 </span>
-                <div className="text-[17px] sm:text-[20px] md:text-[22px] font-extrabold text-[var(--primary)] tracking-tight leading-snug break-keep">
-                  <span className="text-[#A67C52] font-black">수임료 초기 부담 없이</span> 신청 가능.
+                <div className="text-[15px] sm:text-[17px] lg:text-[18px] xl:text-[19.5px] font-extrabold text-[var(--primary)] tracking-tight leading-snug break-keep">
+                  <span className="text-[#A67C52] font-black">개인 회생·파산</span> 전화, 방문 무료상담 가능.
                 </div>
               </div>
 
-              <div className="flex items-center gap-3.5 sm:gap-4 px-5 sm:px-6 py-3.5 sm:py-4 bg-white/95 backdrop-blur-md rounded-2xl border-2 border-[#A67C52]/30 shadow-lg shadow-[var(--primary)]/5 hover:border-[#A67C52] transition-all text-left">
-                <span className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#A67C52] text-white flex items-center justify-center shadow-md">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 sm:w-5.5 sm:h-5.5">
+              <div className="flex items-start sm:items-center gap-3.5 px-5 py-3.5 min-h-[56px] bg-white/95 backdrop-blur-md rounded-2xl border-2 border-[#A67C52]/30 shadow-lg shadow-[var(--primary)]/5 hover:border-[#A67C52] transition-all text-left">
+                <span className="shrink-0 mt-0.5 sm:mt-0 w-8 h-8 rounded-xl bg-[#A67C52] text-white flex items-center justify-center shadow-md">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
                     <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                   </svg>
                 </span>
-                <div className="text-[17px] sm:text-[20px] md:text-[22px] font-extrabold text-[var(--primary)] tracking-tight leading-snug break-keep">
-                  <span className="text-[#A67C52] font-black">독촉·압류 중단 절차</span> 신속 진행.
+                <div className="text-[15px] sm:text-[17px] lg:text-[18px] xl:text-[19.5px] font-extrabold text-[var(--primary)] tracking-tight leading-snug break-keep">
+                  전화, 방문 어려우시다면 <span className="text-[#A67C52] font-black">카톡·문자·mail</span>로 시작하세요.
                 </div>
               </div>
 
-              <div className="flex items-center gap-3.5 sm:gap-4 px-5 sm:px-6 py-3.5 sm:py-4 bg-white/95 backdrop-blur-md rounded-2xl border-2 border-[#A67C52]/30 shadow-lg shadow-[var(--primary)]/5 hover:border-[#A67C52] transition-all text-left">
-                <span className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#A67C52] text-white flex items-center justify-center shadow-md">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 sm:w-5.5 sm:h-5.5">
+              <div className="flex items-start sm:items-center gap-3.5 px-5 py-3.5 min-h-[56px] bg-white/95 backdrop-blur-md rounded-2xl border-2 border-[#A67C52]/30 shadow-lg shadow-[var(--primary)]/5 hover:border-[#A67C52] transition-all text-left">
+                <span className="shrink-0 mt-0.5 sm:mt-0 w-8 h-8 rounded-xl bg-[#A67C52] text-white flex items-center justify-center shadow-md">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
                     <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                   </svg>
                 </span>
-                <div className="text-[17px] sm:text-[20px] md:text-[22px] font-extrabold text-[var(--primary)] tracking-tight leading-snug break-keep">
-                  <span className="text-[#A67C52] font-black">가족·직장 비밀보장</span> 비대면 상담
+                <div className="text-[15px] sm:text-[17px] lg:text-[18px] xl:text-[19.5px] font-extrabold text-[var(--primary)] tracking-tight leading-snug break-keep">
+                  연체 전·후 <span className="text-[#A67C52] font-black">비용 부담 없이</span> 까다롭게 자격 따져드립니다.
                 </div>
               </div>
             </div>
@@ -77,15 +80,15 @@ export default function HomePage() {
             <div className="mobile-only-hero-cards">
               <div className="mobile-hero-trust-card">
                 <span className="mobile-hero-check-icon">✔</span>
-                <span><strong className="text-[#A67C52]">수임료 초기 부담 없이</strong> 신청 가능.</span>
+                <span className="break-keep"><strong className="text-[#A67C52]">개인 회생·파산</strong> 전화, 방문 무료상담 가능.</span>
               </div>
               <div className="mobile-hero-trust-card">
                 <span className="mobile-hero-check-icon">✔</span>
-                <span><strong className="text-[#A67C52]">독촉·압류 중단 절차</strong> 신속 진행.</span>
+                <span className="break-keep">전화, 방문 어려우시다면 <strong className="text-[#A67C52]">카톡·문자·mail</strong>로 시작하세요.</span>
               </div>
               <div className="mobile-hero-trust-card">
                 <span className="mobile-hero-check-icon">✔</span>
-                <span><strong className="text-[#A67C52]">가족·직장 비밀보장</strong> 비대면 상담</span>
+                <span className="break-keep">연체 전·후 <strong className="text-[#A67C52]">비용 부담 없이</strong> 까다롭게 자격 따져드립니다.</span>
               </div>
             </div>
             

@@ -130,7 +130,9 @@ export default function BoardQnaPage() {
                         <span className="text-sm sm:text-base font-bold text-[#2C3E50] group-hover:text-[#A67C52] transition-colors line-clamp-2 break-keep">{q.title}</span>
                       </div>
                     </td>
-                    <td className="px-3 sm:px-6 py-4 sm:py-6 text-xs sm:text-sm text-gray-600 font-semibold whitespace-nowrap">{q.author[0]}*</td>
+                    <td className="px-3 sm:px-6 py-4 sm:py-6 text-xs sm:text-sm text-gray-600 font-semibold whitespace-nowrap">
+                      {!q.author || q.author === '익명' ? '익명' : `${q.author[0]}*`}
+                    </td>
                     <td className="px-3 sm:px-6 py-4 sm:py-6 whitespace-nowrap">
                       <span className={`px-2 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-black uppercase tracking-tight ${
                         q.status === 'PENDING' ? 'bg-orange-50 text-orange-500' : 'bg-green-50 text-green-500'

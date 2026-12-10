@@ -223,7 +223,7 @@ export default function ConsultationPrintSheet({ data }: { data: ConsultationPri
             <tbody>
               <tr>
                 <th>의뢰인 성함</th>
-                <td className="font-bold">{data.name || '-'}</td>
+                <td className="font-bold">{data.name || '익명'}</td>
                 <th>연락처</th>
                 <td className="font-bold">{data.phone || '-'}</td>
               </tr>

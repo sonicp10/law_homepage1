@@ -5,7 +5,7 @@ type NotifyType = 'CONSULTATION' | 'BOARD_QNA' | 'DIAGNOSIS';
 
 interface NotifyPayload {
   type: NotifyType;
-  name: string;
+  name?: string | null;
   phone: string;
   subType?: string;
   title?: string;
@@ -16,9 +16,10 @@ interface NotifyPayload {
 
 function getSubjectAndBody(payload: NotifyPayload): { subject: string; html: string } {
   const now = new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+  const displayName = (payload.name || '').trim() || '익명';
 
   if (payload.type === 'CONSULTATION') {
-    const subject = `[상담신청 알림] ${payload.subType === 'VISIT' ? '방문상담' : '전화상담'} - ${payload.name} 고객`;
+    const subject = `[상담신청 알림] ${payload.subType === 'VISIT' ? '방문상담' : '전화상담'} - ${displayName} 고객`;
     const html = `
       <div style="font-family:'Noto Sans KR',sans-serif;max-width:600px;margin:0 auto;border:1px solid #e0d5c5;border-radius:12px;overflow:hidden;">
         <div style="background:#0F172A;padding:24px;text-align:center;">
@@ -30,7 +31,7 @@ function getSubjectAndBody(payload: NotifyPayload): { subject: string; html: str
           <table style="width:100%;border-collapse:collapse;font-size:15px;">
             <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;width:120px;">신청 시각</td><td style="padding:8px;border:1px solid #ddd;">${now}</td></tr>
             <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">상담 유형</td><td style="padding:8px;border:1px solid #ddd;">${payload.subType === 'VISIT' ? '방문 상담' : '전화 상담'}</td></tr>
-            <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">성함</td><td style="padding:8px;border:1px solid #ddd;">${payload.name}</td></tr>
+            <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">성함</td><td style="padding:8px;border:1px solid #ddd;">${displayName}</td></tr>
             <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">연락처</td><td style="padding:8px;border:1px solid #ddd;color:#C5A059;font-weight:bold;">${payload.phone}</td></tr>
             ${payload.content ? `<tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">상담내용</td><td style="padding:8px;border:1px solid #ddd;">${payload.content}</td></tr>` : ''}
           </table>
@@ -46,7 +47,7 @@ function getSubjectAndBody(payload: NotifyPayload): { subject: string; html: str
   }
 
   if (payload.type === 'BOARD_QNA') {
-    const subject = `[게시판 상담 알림] "${payload.title}" - ${payload.name} 고객`;
+    const subject = `[게시판 상담 알림] "${payload.title}" - ${displayName} 고객`;
     const html = `
       <div style="font-family:'Noto Sans KR',sans-serif;max-width:600px;margin:0 auto;border:1px solid #e0d5c5;border-radius:12px;overflow:hidden;">
         <div style="background:#0F172A;padding:24px;text-align:center;">
@@ -57,7 +58,7 @@ function getSubjectAndBody(payload: NotifyPayload): { subject: string; html: str
           <p style="font-size:16px;color:#0F172A;font-weight:bold;margin-bottom:16px;">새로운 게시판 상담 글이 등록되었습니다.</p>
           <table style="width:100%;border-collapse:collapse;font-size:15px;">
             <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;width:120px;">등록 시각</td><td style="padding:8px;border:1px solid #ddd;">${now}</td></tr>
-            <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">성함</td><td style="padding:8px;border:1px solid #ddd;">${payload.name}</td></tr>
+            <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">성함</td><td style="padding:8px;border:1px solid #ddd;">${displayName}</td></tr>
             <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">연락처</td><td style="padding:8px;border:1px solid #ddd;color:#C5A059;font-weight:bold;">${payload.phone}</td></tr>
             <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">제목</td><td style="padding:8px;border:1px solid #ddd;font-weight:bold;">${payload.title || '-'}</td></tr>
             ${payload.content ? `<tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">내용 요약</td><td style="padding:8px;border:1px solid #ddd;">${payload.content.substring(0, 200)}${payload.content.length > 200 ? '...' : ''}</td></tr>` : ''}
@@ -74,7 +75,7 @@ function getSubjectAndBody(payload: NotifyPayload): { subject: string; html: str
   }
 
   // DIAGNOSIS
-  const subject = `[자가진단 알림] 새로운 자격진단 신청 - ${payload.name} 고객`;
+  const subject = `[자가진단 알림] 새로운 자격진단 신청 - ${displayName} 고객`;
   const html = `
     <div style="font-family:'Noto Sans KR',sans-serif;max-width:600px;margin:0 auto;border:1px solid #e0d5c5;border-radius:12px;overflow:hidden;">
       <div style="background:#0F172A;padding:24px;text-align:center;">
@@ -85,7 +86,7 @@ function getSubjectAndBody(payload: NotifyPayload): { subject: string; html: str
         <p style="font-size:16px;color:#0F172A;font-weight:bold;margin-bottom:16px;">자가진단을 완료한 고객이 상담을 신청했습니다. 우선적으로 연락해 주세요!</p>
         <table style="width:100%;border-collapse:collapse;font-size:15px;">
           <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;width:120px;">신청 시각</td><td style="padding:8px;border:1px solid #ddd;">${now}</td></tr>
-          <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">성함</td><td style="padding:8px;border:1px solid #ddd;">${payload.name}</td></tr>
+          <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">성함</td><td style="padding:8px;border:1px solid #ddd;">${displayName}</td></tr>
           <tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">연락처</td><td style="padding:8px;border:1px solid #ddd;color:#C5A059;font-weight:bold;">${payload.phone}</td></tr>
           ${payload.debtAmount ? `<tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">채무 규모</td><td style="padding:8px;border:1px solid #ddd;font-weight:bold;color:#e74c3c;">${payload.debtAmount}</td></tr>` : ''}
           ${payload.content ? `<tr><td style="padding:8px;border:1px solid #ddd;background:#f9f9f9;font-weight:bold;">추가 정보</td><td style="padding:8px;border:1px solid #ddd;">${payload.content}</td></tr>` : ''}

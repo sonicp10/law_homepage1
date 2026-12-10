@@ -10,7 +10,6 @@ import { kakaoPixelEvent } from '@/components/analytics/KakaoPixel';
 export default function BoardWritePage() {
   const router = useRouter();
   const [formData, setFormData] = useState({
-    author: '',
     password: '',
     phone: '',
     email: '',
@@ -41,7 +40,6 @@ export default function BoardWritePage() {
         setIsSubmitted(true);
         kakaoPixelEvent.completeRegistration('BoardConsult');
         reportGoogleAdsConversion({
-          name: formData.author,
           phone: formData.phone,
           email: formData.email,
           location: formData.location,
@@ -91,30 +89,37 @@ export default function BoardWritePage() {
 
   return (
     <div className="max-w-7xl mx-auto">
-      <div className="mb-12">
-        <span className="text-xs font-bold text-[#A67C52] uppercase tracking-[0.2em] mb-2 block">게시판 상담</span>
-        <h2 className="text-4xl font-black text-[#2C3E50]">온라인 상담 신청</h2>
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span className="text-xs font-bold text-[#A67C52] uppercase tracking-[0.2em] mb-2 block">게시판 상담</span>
+          <h2 className="text-3xl sm:text-4xl font-black text-[#2C3E50]">온라인 상담 신청</h2>
+        </div>
+        <div className="px-4 py-2.5 rounded-xl bg-amber-50/90 border border-[#A67C52]/30 text-xs sm:text-sm font-bold text-[#2C3E50] inline-flex items-center gap-2">
+          <span>🔒</span>
+          <span>실명 없이 익명으로 편하게 문의하실 수 있습니다.</span>
+        </div>
       </div>
 
       <div className="bg-white border-t-2 border-t-[#2C3E50] border-x border-b border-gray-100 shadow-sm overflow-hidden">
         <form onSubmit={handleSubmit}>
-          {/* Row 1: Author & Password */}
+          {/* Row 1: Phone & Password */}
           <div className="grid grid-cols-1 md:grid-cols-2 border-b border-gray-100">
-             <div className="flex flex-col md:flex-row divide-x divide-gray-100">
-                <label className="md:w-40 bg-gray-50 px-8 py-6 flex items-center justify-center text-sm font-black text-[#2C3E50]">작성자</label>
+             <div className="flex flex-col md:flex-row md:divide-x divide-gray-100">
+                <label className="md:w-40 bg-gray-50 px-6 md:px-8 py-4 md:py-6 flex items-center md:justify-center text-sm font-black text-[#2C3E50]">연락처</label>
                 <div className="flex-1 p-4">
                   <input 
                     required
-                    type="text" 
-                    placeholder="이름을 입력하세요"
+                    type="tel" 
+                    maxLength={13}
+                    placeholder="연락처를 입력하세요 (010-0000-0000)"
                     className="w-full px-6 py-3 border border-gray-100 rounded-lg focus:outline-none focus:border-[#A67C52]"
-                    value={formData.author}
-                    onChange={(e) => setFormData({...formData, author: e.target.value})}
+                    value={formData.phone}
+                    onChange={(e) => setFormData({...formData, phone: formatPhone(e.target.value)})}
                   />
                 </div>
              </div>
-             <div className="flex flex-col md:flex-row divide-x divide-gray-100 border-l border-gray-100">
-                <label className="md:w-40 bg-gray-50 px-8 py-6 flex items-center justify-center text-sm font-black text-[#2C3E50]">비밀번호</label>
+             <div className="flex flex-col md:flex-row md:divide-x divide-gray-100 md:border-l border-gray-100">
+                <label className="md:w-40 bg-gray-50 px-6 md:px-8 py-4 md:py-6 flex items-center md:justify-center text-sm font-black text-[#2C3E50]">비밀번호</label>
                 <div className="flex-1 p-4">
                   <input 
                     required
@@ -129,65 +134,49 @@ export default function BoardWritePage() {
              </div>
           </div>
 
-          {/* Row 2: Phone & Email */}
+          {/* Row 2: Location & Email */}
           <div className="grid grid-cols-1 md:grid-cols-2 border-b border-gray-100">
-             <div className="flex flex-col md:flex-row divide-x divide-gray-100">
-                <label className="md:w-40 bg-gray-50 px-8 py-6 flex items-center justify-center text-sm font-black text-[#2C3E50]">연락처</label>
+             <div className="flex flex-col md:flex-row md:divide-x divide-gray-100">
+                <label className="md:w-40 bg-gray-50 px-6 md:px-8 py-4 md:py-6 flex items-center md:justify-center text-sm font-black text-[#2C3E50]">거주지역</label>
                 <div className="flex-1 p-4">
-                  <input 
+                  <select 
                     required
-                    type="tel" 
-                    maxLength={13}
-                    placeholder="연락처를 입력하세요"
-                    className="w-full px-6 py-3 border border-gray-100 rounded-lg focus:outline-none focus:border-[#A67C52]"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({...formData, phone: formatPhone(e.target.value)})}
-                  />
+                    className="w-full px-6 py-3 border border-gray-100 rounded-lg focus:outline-none focus:border-[#A67C52] appearance-none bg-white"
+                    value={formData.location}
+                    onChange={(e) => setFormData({...formData, location: e.target.value})}
+                  >
+                    <option value="">선택하세요.</option>
+                    <option value="서울">서울</option>
+                    <option value="경기">경기</option>
+                    <option value="인천">인천</option>
+                    <option value="부산">부산</option>
+                    <option value="대구">대구</option>
+                    <option value="대전">대전</option>
+                    <option value="광주">광주</option>
+                    <option value="울산">울산</option>
+                    <option value="세종">세종</option>
+                    <option value="강원">강원</option>
+                    <option value="충북">충북</option>
+                    <option value="충남">충남</option>
+                    <option value="전북">전북</option>
+                    <option value="전남">전남</option>
+                    <option value="경북">경북</option>
+                    <option value="경남">경남</option>
+                    <option value="제주">제주</option>
+                  </select>
                 </div>
              </div>
-             <div className="flex flex-col md:flex-row divide-x divide-gray-100 border-l border-gray-100">
-                <label className="md:w-40 bg-gray-50 px-8 py-6 flex items-center justify-center text-sm font-black text-[#2C3E50]">이메일</label>
+             <div className="flex flex-col md:flex-row md:divide-x divide-gray-100 md:border-l border-gray-100">
+                <label className="md:w-40 bg-gray-50 px-6 md:px-8 py-4 md:py-6 flex items-center md:justify-center text-sm font-black text-[#2C3E50]">이메일 (선택)</label>
                 <div className="flex-1 p-4">
                   <input 
                     type="email" 
-                    placeholder="이메일을 입력하세요"
+                    placeholder="이메일을 입력하세요 (선택)"
                     className="w-full px-6 py-3 border border-gray-100 rounded-lg focus:outline-none focus:border-[#A67C52]"
                     value={formData.email}
                     onChange={(e) => setFormData({...formData, email: e.target.value})}
                   />
                 </div>
-             </div>
-          </div>
-
-          {/* Row 3: Location (Single) */}
-          <div className="flex flex-col md:flex-row border-b border-gray-100 divide-x divide-gray-100">
-             <label className="md:w-40 bg-gray-50 px-8 py-6 flex items-center justify-center text-sm font-black text-[#2C3E50]">거주지역</label>
-             <div className="flex-1 p-4">
-               <select 
-                 required
-                 className="w-72 px-6 py-3 border border-gray-100 rounded-lg focus:outline-none focus:border-[#A67C52] appearance-none"
-                 value={formData.location}
-                 onChange={(e) => setFormData({...formData, location: e.target.value})}
-               >
-                 <option value="">선택하세요.</option>
-                 <option value="서울">서울</option>
-                 <option value="경기">경기</option>
-                 <option value="인천">인천</option>
-                 <option value="부산">부산</option>
-                 <option value="대구">대구</option>
-                 <option value="대전">대전</option>
-                 <option value="광주">광주</option>
-                 <option value="울산">울산</option>
-                 <option value="세종">세종</option>
-                 <option value="강원">강원</option>
-                 <option value="충북">충북</option>
-                 <option value="충남">충남</option>
-                 <option value="전북">전북</option>
-                 <option value="전남">전남</option>
-                 <option value="경북">경북</option>
-                 <option value="경남">경남</option>
-                 <option value="제주">제주</option>
-               </select>
              </div>
           </div>
 

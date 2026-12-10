@@ -2,6 +2,6 @@
   "version": "1.0",
   "status": "Success",
   "phase": "Act",
-  "task": "관리자 11개 전 메뉴 정밀 감사, 방문 통계 500 타임아웃 해소, 성공사례 조회수 동기화 및 무료 티어 폴링 최적화",
-  "remarks": "Prisma 풀(max:5, 10s), analytics/stats 30초 캐시·Promise.allSettled·NULL IP 보정, track->Post.viewCount after() 동기화, statistics 401/500 분리·지수백오프, 4개 관리자 페이지 활성탭 30초 폴링, DB 인덱스 7종 운영 반영 및 빌드 검증 완료 (2026-12-07)"
+  "task": "상담문의 4개 영역 및 공용 폼 이름(성함) 입력 제거 및 익명 상담 전 구간(UI·API·알림·게시판·인쇄) 정비",
+  "remarks": "전화·방문·게시판·자가진단 및 메인/플로팅 공용 폼에서 name/author 입력 제거, API 선택값·'익명' 기본값 안전 처리(DB 컬럼 보존), mailer·게시판·인쇄 '익명' 일관 표시 및 빌드 검증 완료 (2026-12-10)"
 }

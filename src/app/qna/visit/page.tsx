@@ -16,7 +16,6 @@ export default function VisitConsultPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
-    name: '',
     phone: '',
     visitDate: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`,
     visitTime: '',
@@ -76,7 +75,6 @@ export default function VisitConsultPage() {
         setIsSubmitted(true);
         kakaoPixelEvent.completeRegistration('VisitReservation');
         reportGoogleAdsConversion({
-          name: formData.name,
           phone: formData.phone,
           location: formData.location,
         });
@@ -187,35 +185,25 @@ export default function VisitConsultPage() {
           </div>
 
           {/* Right: Form Info */}
-          <div className="lg:col-span-7 space-y-10 pt-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-               <div className="space-y-4">
-                  <label className="flex items-center gap-2 text-lg font-bold text-[#2C3E50]">
-                    <span className="w-1.5 h-1.5 bg-[#A67C52] rounded-full"></span> 성함
-                  </label>
-                  <input 
-                    required
-                    type="text" 
-                    placeholder="이름을 입력하세요"
-                    className="w-full px-6 py-4 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-[#A67C52]"
-                    value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  />
-               </div>
-               <div className="space-y-4">
-                  <label className="flex items-center gap-2 text-lg font-bold text-[#2C3E50]">
-                    <span className="w-1.5 h-1.5 bg-[#A67C52] rounded-full"></span> 연락처
-                  </label>
-                  <input 
-                    required
-                    type="tel" 
-                    maxLength={13}
-                    placeholder="연락처를 입력하세요"
-                    className="w-full px-6 py-4 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-[#A67C52]"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({...formData, phone: formatPhone(e.target.value)})}
-                  />
-               </div>
+          <div className="lg:col-span-7 space-y-8 pt-2">
+            <div className="px-4 py-3 rounded-xl bg-amber-50/90 border border-[#A67C52]/30 text-xs sm:text-sm font-bold text-[#2C3E50] flex items-center gap-2">
+              <span>🔒</span>
+              <span>실명 없이 익명으로 편하게 방문 예약을 신청하실 수 있습니다.</span>
+            </div>
+
+            <div className="space-y-4">
+              <label className="flex items-center gap-2 text-lg font-bold text-[#2C3E50]">
+                <span className="w-1.5 h-1.5 bg-[#A67C52] rounded-full"></span> 연락처
+              </label>
+              <input 
+                required
+                type="tel" 
+                maxLength={13}
+                placeholder="연락처를 입력하세요 (010-0000-0000)"
+                className="w-full px-6 py-4 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-[#A67C52]"
+                value={formData.phone}
+                onChange={(e) => setFormData({...formData, phone: formatPhone(e.target.value)})}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">

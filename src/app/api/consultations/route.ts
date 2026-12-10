@@ -5,7 +5,7 @@ import { sendAdminNotification } from '@/lib/mailer';
 
 const consultationSchema = z.object({
   type: z.enum(['PHONE', 'VISIT']),
-  name: z.string().min(1, '이름을 입력해주세요.'),
+  name: z.string().nullable().optional(),
   phone: z.string().min(9, '연락처를 정확히 입력해주세요.'),
   location: z.string().nullable().optional(),
   category: z.string().nullable().optional(),
@@ -30,11 +30,12 @@ export async function POST(request: Request) {
     }
 
     const { type, name, phone, location, category, visitDate, visitTime, content } = validation.data;
+    const safeName = (name || '').trim() || '익명';
 
     const newConsultation = await prisma.consultation.create({
       data: {
         type,
-        name,
+        name: safeName,
         phone,
         location: location || null,
         category: category || null,
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
       try {
         await sendAdminNotification({
           type: 'CONSULTATION',
-          name,
+          name: safeName,
           phone,
           subType: type,
           content: content || undefined,

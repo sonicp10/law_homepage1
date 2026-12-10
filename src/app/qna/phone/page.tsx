@@ -8,7 +8,6 @@ import { kakaoPixelEvent } from '@/components/analytics/KakaoPixel';
 
 export default function PhoneConsultPage() {
   const [formData, setFormData] = useState({
-    name: '',
     phone: '',
     location: '',
     category: '',
@@ -30,7 +29,6 @@ export default function PhoneConsultPage() {
         setIsSubmitted(true);
         kakaoPixelEvent.completeRegistration('PhoneConsult');
         reportGoogleAdsConversion({
-          name: formData.name,
           phone: formData.phone,
           location: formData.location,
         });
@@ -72,22 +70,12 @@ export default function PhoneConsultPage() {
     <div className="max-w-7xl mx-auto bg-white border border-gray-100 shadow-2xl rounded-3xl overflow-hidden">
       <div className="flex flex-col lg:flex-row">
         {/* Left: Form */}
-        <div className="lg:w-1/2 p-12 md:p-16 lg:p-20 flex flex-col justify-center">
-          <form onSubmit={handleSubmit} className="space-y-10">
-            <div className="space-y-4">
-               <label className="flex items-center gap-2 text-lg font-bold text-[#2C3E50]">
-                 <span className="w-1.5 h-1.5 bg-[#A67C52] rounded-full"></span> 성함
-               </label>
-               <input 
-                 required
-                 type="text" 
-                 placeholder="이름을 입력하세요"
-                 className="w-full px-6 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-[#A67C52] transition-colors"
-                 value={formData.name}
-                 onChange={(e) => setFormData({...formData, name: e.target.value})}
-               />
-            </div>
-
+        <div className="lg:w-1/2 p-8 sm:p-12 md:p-16 lg:p-20 flex flex-col justify-center">
+          <div className="mb-8 px-4 py-3 rounded-xl bg-amber-50/90 border border-[#A67C52]/30 text-xs sm:text-sm font-bold text-[#2C3E50] flex items-center gap-2">
+            <span>🔒</span>
+            <span>실명 없이 익명으로 편하게 문의하실 수 있습니다.</span>
+          </div>
+          <form onSubmit={handleSubmit} className="space-y-8">
             <div className="space-y-4">
                <label className="flex items-center gap-2 text-lg font-bold text-[#2C3E50]">
                  <span className="w-1.5 h-1.5 bg-[#A67C52] rounded-full"></span> 연락처

@@ -25,7 +25,7 @@ const extraInfoSchema = z
   .passthrough();
 
 const leadSchema = z.object({
-  name: z.string().min(1),
+  name: z.string().nullable().optional(),
   phone: z.string().min(9),
   location: z.string().nullable().optional(),
   debtAmount: z.string().nullable().optional(),
@@ -48,10 +48,11 @@ export async function POST(request: Request) {
     }
 
     const { name, phone, location, debtAmount, preferredType, content, source, extraInfo } = validation.data;
+    const safeName = (name || '').trim() || '익명';
 
     const lead = await prisma.lead.create({
       data: {
-        name,
+        name: safeName,
         phone,
         location: location || null,
         debtAmount: debtAmount || null,
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
       try {
         await sendAdminNotification({
           type: 'DIAGNOSIS',
-          name,
+          name: safeName,
           phone,
           debtAmount: debtAmount || undefined,
           content: content || undefined,

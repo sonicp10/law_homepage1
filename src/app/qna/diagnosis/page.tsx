@@ -25,7 +25,6 @@ interface DiagnosisFormState {
   specialConditions: string[];
 
   // 3단계 (3/3) — 결과 확인 및 연락처 입력
-  name: string;
   phone: string;
   location: string;
   additionalMemo: string;
@@ -107,7 +106,6 @@ export default function DiagnosisPage() {
     reliefHistory: '',
     specialConditions: [],
 
-    name: '',
     phone: '',
     location: '',
     additionalMemo: '',
@@ -195,10 +193,6 @@ export default function DiagnosisPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.name.trim() || formData.name.trim().length < 2) {
-      alert('성함을 2자 이상 입력해 주세요.');
-      return;
-    }
     if (!/^010-\d{3,4}-\d{4}$/.test(formData.phone)) {
       alert('010으로 시작하는 정확한 연락처를 입력해 주세요.');
       return;
@@ -236,7 +230,6 @@ export default function DiagnosisPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: formData.name.trim(),
           phone: formData.phone,
           location: formData.location,
           debtAmount: formData.totalDebt,
@@ -252,7 +245,6 @@ export default function DiagnosisPage() {
       kakaoPixelEvent.signUp('SignUp');
       // Google Ads: 3단계 최종 제출 완료 콜백에서 리드 양식 제출 전환 이벤트(향상된 전환 user_data 포함) 호출
       reportGoogleAdsConversion({
-        name: formData.name.trim(),
         phone: formData.phone,
         location: formData.location,
       });
@@ -644,17 +636,6 @@ export default function DiagnosisPage() {
           <div className="space-y-5 bg-white p-5 sm:p-7 rounded-2xl border border-[var(--border)] shadow-sm">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-bold text-[var(--primary)] mb-2">성함 *</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => updateField('name', e.target.value)}
-                  placeholder="성함을 입력해 주세요"
-                  className="w-full px-4 py-3.5 bg-gray-50/70 border border-[var(--border)] rounded-xl focus:bg-white focus:ring-2 focus:ring-[var(--secondary)]/20 outline-none transition-all font-bold"
-                />
-              </div>
-              <div>
                 <label className="block text-sm font-bold text-[var(--primary)] mb-2">연락처 *</label>
                 <input
                   type="tel"
@@ -666,26 +647,25 @@ export default function DiagnosisPage() {
                   className="w-full px-4 py-3.5 bg-gray-50/70 border border-[var(--border)] rounded-xl focus:bg-white focus:ring-2 focus:ring-[var(--secondary)]/20 outline-none transition-all font-bold"
                 />
               </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-bold text-[var(--primary)] mb-2">거주지역 *</label>
-              <div className="relative">
-                <select
-                  required
-                  value={formData.location}
-                  onChange={(e) => updateField('location', e.target.value)}
-                  className="w-full px-4 py-3.5 bg-gray-50/70 border border-[var(--border)] rounded-xl outline-none appearance-none font-bold text-gray-900 focus:bg-white"
-                >
-                  <option value="">거주지역 선택</option>
-                  {['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'].map((loc) => (
-                    <option key={loc} value={loc}>{loc}</option>
-                  ))}
-                </select>
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50 text-[var(--primary)]">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                  </svg>
+              <div>
+                <label className="block text-sm font-bold text-[var(--primary)] mb-2">거주지역 *</label>
+                <div className="relative">
+                  <select
+                    required
+                    value={formData.location}
+                    onChange={(e) => updateField('location', e.target.value)}
+                    className="w-full px-4 py-3.5 bg-gray-50/70 border border-[var(--border)] rounded-xl outline-none appearance-none font-bold text-gray-900 focus:bg-white"
+                  >
+                    <option value="">거주지역 선택</option>
+                    {['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'].map((loc) => (
+                      <option key={loc} value={loc}>{loc}</option>
+                    ))}
+                  </select>
+                  <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50 text-[var(--primary)]">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                    </svg>
+                  </div>
                 </div>
               </div>
             </div>
@@ -725,7 +705,7 @@ export default function DiagnosisPage() {
 
           <div className="px-4 py-3.5 rounded-xl bg-amber-50/90 border border-[#A67C52]/35 text-center text-xs sm:text-sm font-extrabold text-[#2C3E50] flex items-center justify-center gap-1.5 shadow-sm">
             <span>🔒</span>
-            <span>100% 비밀보장 · 상담 외 영업 연락 절대 없음</span>
+            <span>실명 없이 익명 신청 · 100% 비밀보장 · 상담 외 영업 연락 절대 없음</span>
           </div>
 
           <div className="flex gap-3">

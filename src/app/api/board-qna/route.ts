@@ -4,12 +4,13 @@ import { sendAdminNotification } from '@/lib/mailer';
 import { requireAdminAuth } from '@/lib/auth';
 import bcrypt from 'bcryptjs';
 
-// 이름 마스킹 함수 (예: 김철수 -> 김*수, 홍길 -> 홍*)
+// 이름 마스킹 함수 (예: 김철수 -> 김*수, 홍길 -> 홍*, 익명 -> 익명 그대로 유지)
 function maskName(name: string): string {
-  if (!name) return '익명';
-  if (name.length <= 1) return name;
-  if (name.length === 2) return name[0] + '*';
-  return name[0] + '*'.repeat(name.length - 2) + name[name.length - 1];
+  const trimmed = (name || '').trim();
+  if (!trimmed || trimmed === '익명') return '익명';
+  if (trimmed.length <= 1) return trimmed;
+  if (trimmed.length === 2) return trimmed[0] + '*';
+  return trimmed[0] + '*'.repeat(trimmed.length - 2) + trimmed[trimmed.length - 1];
 }
 
 // 전화번호 마스킹 함수 (예: 010-1234-5678 -> 010-****-5678)
@@ -105,8 +106,9 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { author, password, phone, email, location, title, content, isSecret } = body;
+    const safeAuthor = (author || '').trim() || '익명';
 
-    if (!author || !password || !phone || !title || !content) {
+    if (!password || !phone || !title || !content) {
       return NextResponse.json({ error: '필수 입력 항목이 누락되었습니다.' }, { status: 400 });
     }
 
@@ -115,7 +117,7 @@ export async function POST(request: Request) {
 
     const newQuestion = await prisma.boardQna.create({
       data: {
-        author,
+        author: safeAuthor,
         password: hashedPassword,
         phone,
         email: email || null,
@@ -139,7 +141,7 @@ export async function POST(request: Request) {
       try {
         await sendAdminNotification({
           type: 'BOARD_QNA',
-          name: author,
+          name: safeAuthor,
           phone,
           title: title || undefined,
           content: content || undefined,

@@ -11,7 +11,6 @@ import { reportGoogleAdsConversion } from '@/components/analytics/GoogleAdsTag';
 
 const formSchema = z.object({
   type: z.enum(['개인회생', '개인파산']),
-  name: z.string().min(2, { message: '성함을 2자 이상 입력해주세요.' }),
   phone: z.string().regex(/^010-\d{3,4}-\d{4}$/, { message: '010으로 시작하는 정확한 연락처를 입력해주세요.' }),
   content: z.string().optional(),
 });
@@ -39,7 +38,6 @@ export default function FloatingConsultForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       type: '개인회생',
-      name: '',
       phone: '',
       content: ''
     }
@@ -151,7 +149,6 @@ export default function FloatingConsultForm() {
         
         // Google Ads: 리드 양식 제출 전환 이벤트 전송 (향상된 전환 user_data 포함)
         reportGoogleAdsConversion({
-          name: data.name,
           phone: data.phone,
         });
         
@@ -275,15 +272,7 @@ export default function FloatingConsultForm() {
                   className="space-y-4"
                 >
                   <div className="space-y-3">
-                    <div>
-                      <input 
-                        {...register('name')}
-                        type="text" 
-                        placeholder="성함 입력"
-                        className={`w-full bg-white border ${errors.name ? 'border-red-400' : 'border-transparent'} rounded-xl px-4 py-2.5 text-[15px] text-[#2C3E50] font-bold focus:outline-none focus:ring-2 focus:ring-[#E8DCC4]/70 transition-all placeholder:text-[#2C3E50]/30 shadow-sm`}
-                      />
-                      {errors.name && <p className="text-[10px] text-red-300 mt-1 ml-1">{errors.name.message}</p>}
-                    </div>
+                    <p className="text-[11px] text-[#E8DCC4] font-bold ml-1 opacity-85">🔒 실명 없이 익명으로 편하게 문의하세요</p>
                     <div>
                       <input 
                         {...register('phone')}

@@ -10,7 +10,6 @@ import { kakaoPixelEvent } from '@/components/analytics/KakaoPixel';
 import { reportGoogleAdsConversion } from '@/components/analytics/GoogleAdsTag';
 
 const sectionFormSchema = z.object({
-  name: z.string().min(2, { message: '성함을 입력해주세요.' }),
   phone: z.string().regex(/^010-\d{3,4}-\d{4}$/, { message: '010으로 시작하는 정확한 연락처를 입력해주세요.' }),
   location: z.string().optional(),
   debtAmount: z.string().optional(),
@@ -34,7 +33,6 @@ export default function RequestSection() {
   } = useForm<SectionFormData>({
     resolver: zodResolver(sectionFormSchema),
     defaultValues: {
-      name: '',
       phone: '',
       location: '',
       debtAmount: '',
@@ -73,7 +71,6 @@ export default function RequestSection() {
         kakaoPixelEvent.completeRegistration('Consulting');
         // Google Ads: 리드 양식 제출 전환 이벤트 전송 (향상된 전환 user_data 포함)
         reportGoogleAdsConversion({
-          name: data.name,
           phone: data.phone,
           location: data.location,
         });
@@ -142,9 +139,9 @@ export default function RequestSection() {
           {/* 2. Right: Quick Request Form (Aligned Height/Position) */}
           <div className="lg:w-1/2 w-full pt-12 lg:pt-16"> {/* 상단 패딩 추가로 높이 균형 조정 */}
             <div className="bg-white border-2 border-[var(--accent)] rounded-[var(--radius-card)] p-8 md:p-10 shadow-2xl shadow-[var(--accent)]/15">
-              <div className="text-center mb-10">
+              <div className="text-center mb-8">
                 <h3 className="text-2xl font-bold text-[var(--primary)] mb-2">빠른 상담 신청</h3>
-                <p className="text-[var(--primary)]/60 text-sm">지금 신청하시면 10분 내로 전문 상담원이 연락드립니다.</p>
+                <p className="text-[var(--primary)]/60 text-sm">실명 없이 익명으로 신청하시면 10분 내로 전문 상담원이 연락드립니다.</p>
               </div>
               
               <form onSubmit={handleSectionSubmit(onFormSubmit)} className="space-y-5">
@@ -176,17 +173,7 @@ export default function RequestSection() {
                     <motion.div key="form" className="space-y-5">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-xs font-bold text-[var(--primary)]/70 mb-2 ml-1">이름</label>
-                          <input 
-                            {...register('name')}
-                            type="text" 
-                            placeholder="성함 입력"
-                            className={`w-full px-4 py-3.5 bg-[var(--background)] border ${errors.name ? 'border-red-400' : 'border-[var(--border)]'} rounded-xl focus:outline-none focus:border-[var(--secondary)] transition-colors text-sm`}
-                          />
-                          {errors.name && <p className="text-[10px] text-red-500 mt-1 ml-1">{errors.name.message}</p>}
-                        </div>
-                        <div>
-                          <label className="block text-xs font-bold text-[var(--primary)]/70 mb-2 ml-1">연락처</label>
+                          <label className="block text-xs font-bold text-[var(--primary)]/70 mb-2 ml-1">연락처 *</label>
                           <input 
                             {...register('phone')}
                             type="tel" 
@@ -196,9 +183,6 @@ export default function RequestSection() {
                           />
                           {errors.phone && <p className="text-[10px] text-red-500 mt-1 ml-1">{errors.phone.message}</p>}
                         </div>
-                      </div>
-                      
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                           <label className="block text-xs font-bold text-[var(--primary)]/70 mb-2 ml-1">지역</label>
                           <input 
@@ -208,29 +192,30 @@ export default function RequestSection() {
                             className="w-full px-4 py-3.5 bg-[var(--background)] border border-[var(--border)] rounded-xl focus:outline-none focus:border-[var(--secondary)] transition-colors text-sm"
                           />
                         </div>
-                        <div>
-                          <label className="block text-xs font-bold text-[var(--primary)]/70 mb-2 ml-1">총 채무액 (선택)</label>
-                          <input 
-                            {...register('debtAmount')}
-                            type="text" 
-                            value={debtValue || ''}
-                            placeholder="예: 50,000,000원"
-                            onChange={(e) => {
-                              const value = e.target.value;
-                              const prevValue = debtValue || "";
-                              let newValue = value;
-                              
-                              // 백스페이스 감지: 글자수가 줄어들었을 때만 작동
-                              if (value.length < prevValue.length && prevValue.endsWith('원') && !value.endsWith('원')) {
-                                newValue = value.slice(0, -1);
-                              }
-                              
-                              const formatted = formatPrice(newValue);
-                              setValue('debtAmount', formatted, { shouldValidate: true });
-                            }}
-                            className="w-full px-4 py-3.5 bg-[var(--background)] border border-[var(--border)] rounded-xl focus:outline-none focus:border-[var(--secondary)] transition-colors text-sm"
-                          />
-                        </div>
+                      </div>
+                      
+                      <div>
+                        <label className="block text-xs font-bold text-[var(--primary)]/70 mb-2 ml-1">총 채무액 (선택)</label>
+                        <input 
+                          {...register('debtAmount')}
+                          type="text" 
+                          value={debtValue || ''}
+                          placeholder="예: 50,000,000원"
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            const prevValue = debtValue || "";
+                            let newValue = value;
+                            
+                            // 백스페이스 감지: 글자수가 줄어들었을 때만 작동
+                            if (value.length < prevValue.length && prevValue.endsWith('원') && !value.endsWith('원')) {
+                              newValue = value.slice(0, -1);
+                            }
+                            
+                            const formatted = formatPrice(newValue);
+                            setValue('debtAmount', formatted, { shouldValidate: true });
+                          }}
+                          className="w-full px-4 py-3.5 bg-[var(--background)] border border-[var(--border)] rounded-xl focus:outline-none focus:border-[var(--secondary)] transition-colors text-sm"
+                        />
                       </div>
 
                       <div>

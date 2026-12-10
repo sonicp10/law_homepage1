@@ -33,6 +33,8 @@ export default function StatisticsPage() {
   const [error, setError] = useState('');
   const [errorType, setErrorType] = useState<'AUTH' | 'SERVER' | ''>('');
   const [retryCount, setRetryCount] = useState(0);
+  const [includeBots, setIncludeBots] = useState(false);
+  const [copiedIpKey, setCopiedIpKey] = useState('');
 
   const fetchStats = async (force = false) => {
     setIsLoading(true);
@@ -43,6 +45,9 @@ export default function StatisticsPage() {
     let url = `/api/admin/analytics/stats?period=${period}`;
     if (period === 'custom') {
       url = `/api/admin/analytics/stats?start=${startDate}&end=${endDate}`;
+    }
+    if (includeBots) {
+      url += '&includeBots=true';
     }
     if (force) {
       url += '&force=true';
@@ -113,7 +118,7 @@ export default function StatisticsPage() {
 
   useEffect(() => {
     fetchStats();
-  }, [period, (period === 'custom' ? startDate : ''), (period === 'custom' ? endDate : '')]);
+  }, [period, includeBots, (period === 'custom' ? startDate : ''), (period === 'custom' ? endDate : '')]);
 
   const handleCleanupTestLogs = async () => {
     const adminIp = data?.currentAdminIp || '현재 IP';
@@ -162,6 +167,18 @@ export default function StatisticsPage() {
                 🤖 봇/크롤러 {data.summary.botVisitsFiltered}건 필터링 완료
               </span>
             )}
+            <button
+              type="button"
+              onClick={() => setIncludeBots((prev) => !prev)}
+              className={`px-3 py-1 text-xs font-bold rounded-full transition-colors flex items-center gap-1 cursor-pointer border ${
+                includeBots
+                  ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                  : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+              }`}
+              title="정상 방문자만 보기와 봇·의심 트래픽 포함 보기를 전환합니다."
+            >
+              {includeBots ? '🤖 봇·의심 포함 보기 중 (클릭해 제외)' : '🛡️ 정상 방문자만 보기 (봇 제외)'}
+            </button>
             <button
               onClick={handleCleanupTestLogs}
               className="px-2.5 py-1 bg-gray-100 hover:bg-rose-50 hover:text-rose-600 text-gray-600 text-xs font-bold rounded-full transition-colors flex items-center gap-1 cursor-pointer border border-gray-200"
@@ -259,6 +276,95 @@ export default function StatisticsPage() {
           ) : (
             <button onClick={() => fetchStats(true)} className="underline text-xs shrink-0">다시 시도</button>
           )}
+        </div>
+      )}
+
+      {data?.suspiciousTraffic &&
+        (data.suspiciousTraffic.spikeAlerts?.length > 0 ||
+          data.suspiciousTraffic.topSuspiciousSubnets?.length > 0) && (
+        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 border border-amber-400/35 shadow-md space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[11px] font-extrabold">
+                  봇·부정클릭 의심 트래픽 감지
+                </span>
+                <span className="text-xs text-white/60 font-medium">
+                  필터링된 봇·중복 {data.suspiciousTraffic.filteredOutCount?.toLocaleString() || 0}건
+                </span>
+              </div>
+              <h3 className="text-base sm:text-lg font-extrabold mt-1">
+                시간대 급증 경보 &amp; 구글 애즈 &apos;IP 제외&apos; 등록용 의심 대역 요약
+              </h3>
+            </div>
+            {data.suspiciousTraffic.topSuspiciousSubnets?.length > 0 && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const list = data.suspiciousTraffic.topSuspiciousSubnets
+                    .map((s: any) => s.subnet)
+                    .join('\n');
+                  try {
+                    await navigator.clipboard.writeText(list);
+                    setCopiedIpKey('ALL_SUBNETS');
+                    setTimeout(() => setCopiedIpKey(''), 2000);
+                  } catch {}
+                }}
+                className="px-3.5 py-2 rounded-xl bg-[#C5A059] hover:bg-[#D4AF6A] text-[#0F172A] text-xs font-black transition-colors shrink-0"
+              >
+                {copiedIpKey === 'ALL_SUBNETS' ? '✓ 전체 /24 대역 복사됨' : '📋 의심 /24 대역 일괄 복사'}
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+            {/* 시간대 급증 경보 */}
+            <div className="bg-white/5 rounded-2xl p-4 border border-white/10 space-y-2">
+              <p className="font-bold text-amber-300">⚡ 비정상 시간대 급증 (1시간 50건 이상)</p>
+              {data.suspiciousTraffic.spikeAlerts?.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {data.suspiciousTraffic.spikeAlerts.map((sp: any) => (
+                    <span
+                      key={sp.hourLabel}
+                      className="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/30 text-white font-bold"
+                    >
+                      {sp.hourLabel} · <strong className="text-rose-300">{sp.count}건</strong>
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-white/50">현재 조회 기간 내 급증 경보가 없습니다.</p>
+              )}
+            </div>
+
+            {/* 상위 반복 접속 /24 대역 */}
+            <div className="bg-white/5 rounded-2xl p-4 border border-white/10 space-y-2">
+              <p className="font-bold text-amber-300">🎯 상위 반복 접속 /24 대역 (클릭 시 복사 → Google Ads IP 제외 등록)</p>
+              {data.suspiciousTraffic.topSuspiciousSubnets?.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {data.suspiciousTraffic.topSuspiciousSubnets.slice(0, 8).map((s: any) => (
+                    <button
+                      key={s.subnet}
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(s.subnet);
+                          setCopiedIpKey(s.subnet);
+                          setTimeout(() => setCopiedIpKey(''), 1800);
+                        } catch {}
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold transition-colors"
+                      title="클릭하여 구글 애즈 IP 제외용 /24 대역 복사"
+                    >
+                      {copiedIpKey === s.subnet ? '✓ 복사됨' : `${s.subnet} (${s.count}회${s.isAdTraffic ? ' · 광고' : ''})`}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-white/50">반복 접속 의심 대역이 없습니다.</p>
+              )}
+            </div>
+          </div>
         </div>
       )}
 

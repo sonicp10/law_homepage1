@@ -2,6 +2,6 @@
   "version": "1.0",
   "status": "Success",
   "phase": "Act",
-  "task": "상담문의 4개 영역 및 공용 폼 이름(성함) 입력 제거 및 익명 상담 전 구간(UI·API·알림·게시판·인쇄) 정비",
-  "remarks": "전화·방문·게시판·자가진단 및 메인/플로팅 공용 폼에서 name/author 입력 제거, API 선택값·'익명' 기본값 안전 처리(DB 컬럼 보존), mailer·게시판·인쇄 '익명' 일관 표시 및 빌드 검증 완료 (2026-12-10)"
+  "task": "Next.js 16 3중 봇(Bot) 선별 탐지·통계 정제·악성 스크래퍼 차단 및 구글 애즈 의심 IP 대역 모니터링 구현",
+  "remarks": "bot-detector.ts 2-Tier 분류·Rate-Limit, src/proxy.ts(AdsBot 200 허용/악성 스크래퍼 403/track 429), AnalyticsTracker 1.8초 상호작용 지연 전송, 관리자 통계 봇 토글·/24 대역 원클릭 복사 구현 및 빌드·AdsBot 시뮬레이션 검증 완료 (2026-12-10)"
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { requireAdminAuth } from '@/lib/auth';
+import { shouldIgnoreForAnalytics, toSubnet24 } from '@/lib/bot-detector';
 
 // 한국 표준시 (KST, UTC+9) 처리 헬퍼
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -30,6 +31,7 @@ const LEGACY_SCANNER_PATHS = new Set([
 ]);
 
 export function isBot(userAgent: string | null, ip?: string | null, rawPath?: string | null): boolean {
+  if (shouldIgnoreForAnalytics(userAgent, ip, rawPath)) return true;
   if (userAgent && BOT_REGEX.test(userAgent)) return true;
   if (ip && BOT_IP_REGEX.test(ip)) return true;
   if (rawPath) {
@@ -287,12 +289,13 @@ export async function GET(request: Request) {
     const startParam = searchParams.get('start');
     const endParam = searchParams.get('end');
     const forceRefresh = searchParams.get('force') === 'true';
+    const includeBots = searchParams.get('includeBots') === 'true';
 
     // 현재 접속한 관리자의 IP 추출
     const rawIp = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '';
     const currentAdminIp = rawIp.split(',')[0].trim();
 
-    const cacheKey = `${period}|${startParam || ''}|${endParam || ''}|${currentAdminIp}`;
+    const cacheKey = `${period}|${startParam || ''}|${endParam || ''}|${currentAdminIp}|${includeBots ? 'all' : 'clean'}`;
     const cached = statsMemoryCache.get(cacheKey);
     if (!forceRefresh && cached && cached.expiresAt > Date.now()) {
       return NextResponse.json(cached.payload, {
@@ -414,12 +417,68 @@ export async function GET(request: Request) {
     const prevConsultC = settled[6].status === 'fulfilled' ? settled[6].value : 0;
     const prevQnaC = settled[7].status === 'fulfilled' ? settled[7].value : 0;
 
-    // 1-3. 봇/크롤러 및 5분 이내 연속 새로고침 허수 트래픽 필터링 (순수 사람 의뢰인 데이터만 정제)
+    // 1-3. 봇/크롤러 및 5분 이내 연속 새로고침 허수 트래픽 필터링 + 시간대 급증/반복 의심 IP 채증
     const humanCurrentLogs = currentRawLogs.filter(r => !isBot(r.userAgent, r.ip, r.path));
     const humanPrevLogs = prevRawLogs.filter(r => !isBot(r.userAgent, r.ip, r.path));
-    const currentLogs = deduplicateRapidLogs(humanCurrentLogs);
-    const prevLogs = deduplicateRapidLogs(humanPrevLogs);
-    const botVisitsFiltered = currentRawLogs.length - currentLogs.length;
+    const dedupedCurrentLogs = deduplicateRapidLogs(humanCurrentLogs);
+    const dedupedPrevLogs = deduplicateRapidLogs(humanPrevLogs);
+    const botVisitsFiltered = currentRawLogs.length - dedupedCurrentLogs.length;
+
+    // 의심 트래픽 분석 (시간대별 급증 경보 + 구글 애즈 IP 제외용 상위 반복 접속 IP /24 대역)
+    const hourBucketCounts: Record<string, number> = {};
+    const subnetCounts: Record<string, { subnet: string; count: number; sampleIp: string; isAdTraffic: boolean }> = {};
+    const exactIpCounts: Record<string, number> = {};
+
+    currentRawLogs.forEach((r) => {
+      const kst = toKST(r.createdAt);
+      const hourKey = `${kst.toISOString().split('T')[0]} ${String(kst.getUTCHours()).padStart(2, '0')}:00`;
+      hourBucketCounts[hourKey] = (hourBucketCounts[hourKey] || 0) + 1;
+
+      if (r.ip) {
+        exactIpCounts[r.ip] = (exactIpCounts[r.ip] || 0) + 1;
+        const subnet = toSubnet24(r.ip);
+        if (subnet) {
+          const isAd = Boolean(
+            r.path && /gclid=|gad_source=|gad_campaignid=|wbraid=|utm_source=google/i.test(r.path)
+          );
+          if (!subnetCounts[subnet]) {
+            subnetCounts[subnet] = { subnet, count: 0, sampleIp: r.ip, isAdTraffic: isAd };
+          }
+          subnetCounts[subnet].count += 1;
+          if (isAd) subnetCounts[subnet].isAdTraffic = true;
+        }
+      }
+    });
+
+    const spikeAlerts = Object.entries(hourBucketCounts)
+      .filter(([, count]) => count >= 50)
+      .map(([hourLabel, count]) => ({ hourLabel, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    const topSuspiciousSubnets = Object.values(subnetCounts)
+      .filter((s) => s.count >= 5)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+
+    const topRepeatedIps = Object.entries(exactIpCounts)
+      .filter(([, count]) => count >= 5)
+      .map(([ip, count]) => ({ ip, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+
+    const suspiciousTraffic = {
+      includeBots,
+      rawTotalCount: currentRawLogs.length,
+      filteredOutCount: botVisitsFiltered,
+      spikeAlerts,
+      topSuspiciousSubnets,
+      topRepeatedIps,
+    };
+
+    // includeBots=true일 때는 원본 로그 전체를 집계, 기본값(false)은 봇·중복 제외 순수 방문자만 집계
+    const currentLogs = includeBots ? currentRawLogs : dedupedCurrentLogs;
+    const prevLogs = includeBots ? prevRawLogs : dedupedPrevLogs;
 
     const totalViews = currentLogs.length;
     const uniqueVisitors = new Set(currentLogs.map(r => r.ip).filter(Boolean)).size;
@@ -699,6 +758,7 @@ export async function GET(request: Request) {
       adminName: session.name || '대표 관리자',
       currentAdminIp: currentAdminIp || '확인됨',
       excludedAdminIps: excludedIps,
+      suspiciousTraffic,
       ...(failedQueries > 0 && {
         partialWarning: `일부 보조 집계(${failedQueries}건)가 지연되어 핵심 지표만 우선 표시되었습니다.`,
       }),
